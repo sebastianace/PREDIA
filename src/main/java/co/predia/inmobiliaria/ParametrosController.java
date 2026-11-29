@@ -49,7 +49,7 @@ public class ParametrosController {
         ParametrosInmobiliaria actual = obtener(sesion.inmobiliariaId());
         actual.actualizar(p.pctCuotaMaxIngreso(), p.pctCuotaInicial(), p.pctCuotaInicialVis(), p.plazoDefaultAnios(),
                 p.diasAlertaVencimiento(), p.ciudadesConValorizacion() == null ? List.of() : p.ciudadesConValorizacion(),
-                p.umbralSimilitudRag(), p.emailRemitente());
+                p.umbralSimilitudRag(), p.emailRemitente(), p.diasSinContacto());
         return Parametros.desde(repositorio.save(actual));
     }
 
@@ -65,12 +65,13 @@ public class ParametrosController {
             @Min(0) @Max(90) int diasAlertaVencimiento,
             List<String> ciudadesConValorizacion,
             @NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal umbralSimilitudRag,
-            @Email String emailRemitente) {
+            @Email String emailRemitente,
+            @Min(1) @Max(30) Integer diasSinContacto) {
 
         static Parametros desde(ParametrosInmobiliaria p) {
             return new Parametros(p.getPctCuotaMaxIngreso(), p.getPctCuotaInicial(), p.getPctCuotaInicialVis(),
                     p.getPlazoDefaultAnios(), p.getDiasAlertaVencimiento(), List.copyOf(p.getCiudadesConValorizacion()),
-                    p.getUmbralSimilitudRag(), p.getEmailRemitente());
+                    p.getUmbralSimilitudRag(), p.getEmailRemitente(), p.getDiasSinContacto());
         }
     }
 }

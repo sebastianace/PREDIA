@@ -43,6 +43,9 @@ public class ParametrosInmobiliaria {
     @Column(name = "ciudades_con_valorizacion", nullable = false, columnDefinition = "text[]")
     private List<String> ciudadesConValorizacion = new ArrayList<>();
 
+    @Column(name = "dias_sin_contacto", nullable = false)
+    private int diasSinContacto = 3;
+
     @Column(name = "umbral_similitud_rag", nullable = false)
     private BigDecimal umbralSimilitudRag = new BigDecimal("0.300");
 
@@ -65,14 +68,23 @@ public class ParametrosInmobiliaria {
     public BigDecimal getPctCuotaInicialVis() { return pctCuotaInicialVis; }
     public int getPlazoDefaultAnios() { return plazoDefaultAnios; }
     public int getDiasAlertaVencimiento() { return diasAlertaVencimiento; }
+    public int getDiasSinContacto() { return diasSinContacto; }
     public List<String> getCiudadesConValorizacion() { return ciudadesConValorizacion; }
     public BigDecimal getUmbralSimilitudRag() { return umbralSimilitudRag; }
     public String getEmailRemitente() { return emailRemitente; }
     public Instant getActualizadoEn() { return actualizadoEn; }
 
+    /** Sin tocar los días sin contacto (se conserva el valor que ya tenía). */
     public void actualizar(BigDecimal pctCuotaMaxIngreso, BigDecimal pctCuotaInicial, BigDecimal pctCuotaInicialVis,
                            int plazoDefaultAnios, int diasAlertaVencimiento, List<String> ciudadesConValorizacion,
                            BigDecimal umbralSimilitudRag, String emailRemitente) {
+        actualizar(pctCuotaMaxIngreso, pctCuotaInicial, pctCuotaInicialVis, plazoDefaultAnios, diasAlertaVencimiento,
+                ciudadesConValorizacion, umbralSimilitudRag, emailRemitente, null);
+    }
+
+    public void actualizar(BigDecimal pctCuotaMaxIngreso, BigDecimal pctCuotaInicial, BigDecimal pctCuotaInicialVis,
+                           int plazoDefaultAnios, int diasAlertaVencimiento, List<String> ciudadesConValorizacion,
+                           BigDecimal umbralSimilitudRag, String emailRemitente, Integer diasSinContacto) {
         this.pctCuotaMaxIngreso = pctCuotaMaxIngreso;
         this.pctCuotaInicial = pctCuotaInicial;
         this.pctCuotaInicialVis = pctCuotaInicialVis;
@@ -81,6 +93,9 @@ public class ParametrosInmobiliaria {
         this.ciudadesConValorizacion = new ArrayList<>(ciudadesConValorizacion);
         this.umbralSimilitudRag = umbralSimilitudRag;
         this.emailRemitente = emailRemitente;
+        if (diasSinContacto != null) {
+            this.diasSinContacto = diasSinContacto;
+        }
         this.actualizadoEn = Instant.now();
     }
 }

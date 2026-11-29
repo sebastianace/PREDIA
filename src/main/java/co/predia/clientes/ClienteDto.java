@@ -8,7 +8,8 @@ public record ClienteDto(Long id, String nombre, String email, String telefono, 
                          BigDecimal ahorro, BigDecimal deudasMensuales, Intencion intencion, short habitacionesMin,
                          List<String> zonas, String preferencias, boolean autorizacionDatos,
                          Instant autorizacionFecha, BigDecimal topeDeCompra, String limitadoPor,
-                         String fotoVersion) {
+                         String fotoVersion, FuenteCliente fuente, EstadoSeguimiento estadoSeguimiento,
+                         Instant ultimoContactoEn, java.time.LocalDate proximoContacto) {
 
     /**
      * {@code topeDeCompra} y {@code limitadoPor} (AHORRO o CAPACIDAD_DE_PAGO) solo van en la lista, y salen de
@@ -20,6 +21,7 @@ public record ClienteDto(Long id, String nombre, String email, String telefono, 
                 c.getAhorro(), c.getDeudasMensuales(), c.getIntencion(), c.getHabitacionesMin(),
                 List.copyOf(c.getZonas()), c.getPreferencias(), c.isAutorizacionDatos(), c.getAutorizacionFecha(),
                 presupuesto == null ? null : presupuesto.topeDeCompra(),
-                presupuesto == null ? null : presupuesto.limitante().name(), fotoVersion);
+                presupuesto == null ? null : presupuesto.limitante().name(), fotoVersion, c.getFuente(),
+                c.getEstadoSeguimiento(), c.getUltimoContactoEn(), c.getProximoContacto());
     }
 }

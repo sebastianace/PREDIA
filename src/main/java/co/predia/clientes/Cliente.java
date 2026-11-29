@@ -14,6 +14,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,6 +63,24 @@ public class Cliente {
     @Column(nullable = false)
     private String preferencias = "";
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private FuenteCliente fuente = FuenteCliente.OTRO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_seguimiento", nullable = false)
+    private EstadoSeguimiento estadoSeguimiento = EstadoSeguimiento.NUEVO;
+
+    /** Null mientras no se le haya escrito: la cuenta de días arranca en la fecha de creación. */
+    @Column(name = "ultimo_contacto_en")
+    private Instant ultimoContactoEn;
+
+    @Column(name = "proximo_contacto")
+    private LocalDate proximoContacto;
+
+    @Column(name = "motivo_descarte")
+    private String motivoDescarte;
+
     @Column(name = "autorizacion_datos", nullable = false, updatable = false)
     private boolean autorizacionDatos;
 
@@ -107,6 +126,31 @@ public class Cliente {
         this.preferencias = preferencias == null ? "" : preferencias;
     }
 
+    public void cambiarFuente(FuenteCliente fuente) {
+        this.fuente = fuente == null ? FuenteCliente.OTRO : fuente;
+    }
+
+    /** Registra que se le escribió o habló al cliente: avanza la fecha de último contacto y fija el próximo. */
+    public void registrarContacto(Instant cuando, LocalDate proximo) {
+        this.ultimoContactoEn = cuando;
+        this.proximoContacto = proximo;
+        if (estadoSeguimiento == EstadoSeguimiento.NUEVO) {
+            this.estadoSeguimiento = EstadoSeguimiento.CONVERSANDO;
+        }
+    }
+
+    public void cambiarEstado(EstadoSeguimiento estado, String motivoDescarte) {
+        this.estadoSeguimiento = estado;
+        this.motivoDescarte = estado == EstadoSeguimiento.DESCARTADO ? motivoDescarte : null;
+        if (estado.estaCerrado()) {
+            this.proximoContacto = null;
+        }
+    }
+
+    public void programarProximoContacto(LocalDate fecha) {
+        this.proximoContacto = fecha;
+    }
+
     public Long getId() { return id; }
     public Long getInmobiliariaId() { return inmobiliariaId; }
     public String getNombre() { return nombre; }
@@ -124,4 +168,9 @@ public class Cliente {
     public Long getAutorizacionRegistradaPor() { return autorizacionRegistradaPor; }
     public Instant getAutorizacionFecha() { return autorizacionFecha; }
     public Instant getCreadoEn() { return creadoEn; }
+    public FuenteCliente getFuente() { return fuente; }
+    public EstadoSeguimiento getEstadoSeguimiento() { return estadoSeguimiento; }
+    public Instant getUltimoContactoEn() { return ultimoContactoEn; }
+    public LocalDate getProximoContacto() { return proximoContacto; }
+    public String getMotivoDescarte() { return motivoDescarte; }
 }

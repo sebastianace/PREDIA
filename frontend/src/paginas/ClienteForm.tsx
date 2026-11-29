@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ErrorApi } from '../api/cliente'
-import type { Cliente, Intencion, PerfilSugerido } from '../api/tipos'
+import type { Cliente, FuenteCliente, Intencion, PerfilSugerido } from '../api/tipos'
+import { FUENTES } from '../componentes/seguimiento'
 import {
   Aviso, Autorizacion, Campo, CampoEtiquetas, CampoPesos, Contador, Segmentado, SeccionNumerada,
   claseBotonPrimario, claseBotonSecundario, claseInput,
@@ -38,6 +39,7 @@ export function ClienteForm() {
   const [habitaciones, setHabitaciones] = useState(0)
   const [zonas, setZonas] = useState<string[]>([])
   const [preferencias, setPreferencias] = useState('')
+  const [fuente, setFuente] = useState<FuenteCliente>('OTRO')
   const [autorizacion, setAutorizacion] = useState(false)
   const [fotoActual, setFotoActual] = useState<string | null>(null)
   const [cambioFoto, setCambioFoto] = useState<CambioFoto>(null)
@@ -56,7 +58,7 @@ export function ClienteForm() {
       setNombre(c.nombre); setEmail(c.email ?? ''); setTelefono(c.telefono ?? '')
       setIngreso(c.ingresoFamiliar); setAhorro(c.ahorro); setDeudas(c.deudasMensuales)
       setIntencion(c.intencion); setHabitaciones(c.habitacionesMin); setZonas(c.zonas)
-      setPreferencias(c.preferencias); setFotoActual(c.fotoVersion ?? null)
+      setPreferencias(c.preferencias); setFotoActual(c.fotoVersion ?? null); setFuente(c.fuente ?? 'OTRO')
     }).catch((e) => setError(e.message))
   }, [edicion, id])
 
@@ -97,7 +99,7 @@ export function ClienteForm() {
     setError(null)
     const cuerpo = {
       nombre, email, telefono, ingresoFamiliar: ingreso ?? 0, ahorro: ahorro ?? 0, deudasMensuales: deudas ?? 0,
-      intencion, habitacionesMin: habitaciones, zonas, preferencias,
+      intencion, habitacionesMin: habitaciones, zonas, preferencias, fuente,
       autorizacionDatos: edicion ? undefined : autorizacion,
     }
     try {
@@ -202,6 +204,11 @@ export function ClienteForm() {
                     onChange={(e) => { setTelefono(e.target.value); editado('telefono') }} />}
                 </Campo>
               </div>
+              <Campo etiqueta="¿Cómo llegó?" ayuda="El anuncio o la persona que lo trajo. Predia lo usa para el seguimiento.">
+                {(idc) => <select id={idc} value={fuente} className={claseInput} onChange={(e) => setFuente(e.target.value as FuenteCliente)}>
+                  {FUENTES.map((f) => <option key={f.valor} value={f.valor}>{f.texto}</option>)}
+                </select>}
+              </Campo>
             </div>
           </SeccionNumerada>
 

@@ -20,6 +20,7 @@ import { Negocios } from './paginas/Negocios'
 import { Reduccion } from './paginas/Reduccion'
 import { Recordatorios } from './paginas/Recordatorios'
 import { Requisitos } from './paginas/Requisitos'
+import { Seguimiento } from './paginas/Seguimiento'
 import { Solicitudes } from './paginas/Solicitudes'
 import { Inventario } from './paginas/Inventario'
 import { Login } from './paginas/Login'
@@ -64,6 +65,7 @@ function Rutas() {
         <Route path="clientes/nuevo" element={<ClienteForm />} />
         <Route path="clientes/:id" element={<ClienteDetalle />} />
         <Route path="clientes/:id/editar" element={<ClienteForm />} />
+        <Route path="seguimiento" element={<Seguimiento />} />
         <Route path="negocios" element={<Negocios />} />
         <Route path="negocios/nuevo" element={<NegocioNuevo />} />
         <Route path="negocios/:id" element={<NegocioDetalle />} />

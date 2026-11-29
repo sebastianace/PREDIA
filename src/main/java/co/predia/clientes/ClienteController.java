@@ -146,6 +146,9 @@ public class ClienteController {
                 s.zonas() == null ? List.of() : s.zonas().stream().filter(z -> z != null && !z.isBlank())
                         .map(String::strip).toList(),
                 s.preferencias());
+        if (s.fuente() != null) {
+            cliente.cambiarFuente(s.fuente());
+        }
     }
 
     private static String vacioANulo(String valor) {
@@ -170,6 +173,7 @@ public class ClienteController {
             @Min(0) @Max(10) Integer habitacionesMin,
             List<@Size(max = 100) String> zonas,
             @Size(max = 2000) String preferencias,
-            Boolean autorizacionDatos) {
+            Boolean autorizacionDatos,
+            FuenteCliente fuente) {
     }
 }

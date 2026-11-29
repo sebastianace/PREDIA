@@ -137,6 +137,10 @@ export interface Cliente {
   topeDeCompra?: number | null
   limitadoPor?: 'AHORRO' | 'CAPACIDAD_DE_PAGO' | null
   fotoVersion?: string | null
+  fuente?: FuenteCliente
+  estadoSeguimiento?: EstadoSeguimiento
+  ultimoContactoEn?: string | null
+  proximoContacto?: string | null
 }
 
 /** Lo que la IA propone a partir de lo que dijo el cliente: solo una sugerencia que el asesor confirma. */
@@ -691,4 +695,71 @@ export interface RendimientoEquipo {
   periodo: Periodo
   asesores: Rendimiento[]
   totales: { vendidos: number; valorVendido: number; asesores: number }
+}
+
+
+// ---------- Seguimiento de clientes ----------
+
+export type FuenteCliente = 'MARKETPLACE' | 'TIKTOK' | 'INSTAGRAM' | 'REFERIDO' | 'OTRO'
+export type EstadoSeguimiento = 'NUEVO' | 'CONVERSANDO' | 'VISITA_HECHA' | 'CON_OFERTA' | 'COMPRADO' | 'DESCARTADO'
+export type MotivoSeguimiento = 'SIN_PRIMER_MENSAJE' | 'SIN_CONTACTO' | 'VISITA_SIN_RESPUESTA' | 'OFERTA_SIN_MOVIMIENTO'
+export type CanalContacto = 'WHATSAPP' | 'LLAMADA' | 'VISITA' | 'OTRO'
+
+export interface ItemBandeja {
+  clienteId: number
+  nombre: string
+  fotoVersion: string | null
+  intencion: Intencion
+  fuente: FuenteCliente
+  estado: EstadoSeguimiento
+  motivo: MotivoSeguimiento
+  diasSinContacto: number
+  /** Compra: lo que le alcanza. Arriendo: el canon máximo. Null si no se pudo calcular. */
+  tope: number | null
+  zonas: string[]
+  habitacionesMin: number
+  tieneWhatsapp: boolean
+}
+
+export interface Bandeja {
+  fecha: string
+  diasSinContacto: number
+  resumen: Partial<Record<EstadoSeguimiento, number>>
+  pendientes: ItemBandeja[]
+}
+
+export interface SugerenciaInmueble {
+  inmueble: Inmueble
+  razones: string[]
+}
+
+export interface BorradorMensaje {
+  clienteId: number
+  texto: string
+  origen: 'IA' | 'PLANTILLA'
+  sugerido: boolean
+  inmuebles: SugerenciaInmueble[]
+  numeroWhatsapp: string | null
+  enlaceWhatsapp: string | null
+  aviso: string | null
+}
+
+export interface ContactoCliente {
+  id: number
+  canal: CanalContacto
+  nota: string
+  creadoEn: string
+  asesor: string
+  inmueblesOfrecidos: { id: number; codigo: string; titulo: string }[]
+}
+
+export interface SeguimientoCliente {
+  clienteId: number
+  fuente: FuenteCliente
+  estado: EstadoSeguimiento
+  ultimoContacto: string | null
+  proximoContacto: string | null
+  motivoDescarte: string | null
+  pendienteHoy: { motivo: MotivoSeguimiento; diasSinContacto: number; urgencia: number } | null
+  contactos: ContactoCliente[]
 }

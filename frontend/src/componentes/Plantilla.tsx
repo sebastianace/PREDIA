@@ -1,6 +1,8 @@
 import { Avatar } from './Avatar'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { api } from '../api/cliente'
+import type { Bandeja } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
 import { AvisoIa } from './AvisoIa'
 import { Terreno } from './Terreno'
@@ -9,10 +11,11 @@ import { Icono, type NombreIcono } from './Iconos'
 // En escritorio van todas en la barra lateral; en celular, las principales abajo y el resto en "Más".
 const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: boolean; soloAdmin?: boolean }[] = [
   { ruta: '/', nombre: 'Inicio', icono: 'inicio', principal: true },
+  { ruta: '/seguimiento', nombre: 'Seguimiento', icono: 'telefono', principal: true },
   { ruta: '/negocios', nombre: 'Negocios', icono: 'negocios', principal: true },
   { ruta: '/inventario', nombre: 'Inventario', icono: 'inventario', principal: true },
-  { ruta: '/asistente', nombre: 'Asistente', icono: 'asistente', principal: true },
   { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', principal: false },
+  { ruta: '/asistente', nombre: 'Asistente', icono: 'asistente', principal: false },
   { ruta: '/reduccion', nombre: 'Reducción', icono: 'reduccion', principal: false },
   { ruta: '/recordatorios', nombre: 'Recordatorios', icono: 'recordatorios', principal: false },
   { ruta: '/expedientes', nombre: 'Expedientes', icono: 'expediente', principal: false },
@@ -31,6 +34,11 @@ export function Plantilla() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [masAbierto, setMasAbierto] = useState(false)
   const { pathname } = useLocation()
+  // Cuántos clientes esperan un mensaje hoy: se vuelve a consultar al cambiar de pantalla (p. ej. tras registrar un contacto).
+  const [pendientes, setPendientes] = useState(0)
+  useEffect(() => {
+    api<Bandeja>('/seguimiento/hoy').then((b) => setPendientes(b.pendientes.length)).catch(() => setPendientes(0))
+  }, [pathname])
   const secundariaActiva = secciones.some((x) => !x.principal && pathname.startsWith(x.ruta))
   useEffect(() => { setMasAbierto(false) }, [pathname])
 
@@ -49,6 +57,9 @@ export function Plantilla() {
                     : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               <Icono nombre={s.icono} />
               {s.nombre}
+              {s.ruta === '/seguimiento' && pendientes > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${pendientes} clientes por escribir`}>{pendientes}</span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -115,7 +126,12 @@ export function Plantilla() {
               `relative flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-xs ${
                 isActive ? 'font-semibold text-tinta before:absolute before:inset-x-8 before:top-0 before:h-[3px] before:rounded-b before:bg-cobalto'
                   : 'text-niebla'}`}>
-            <Icono nombre={x.icono} className="size-6" />
+            <span className="relative">
+              <Icono nombre={x.icono} className="size-6" />
+              {x.ruta === '/seguimiento' && pendientes > 0 && (
+                <span className="cifra absolute -right-2.5 -top-1.5 rounded-full bg-sello px-1.5 text-[10px] font-semibold leading-4 text-white" aria-label={`${pendientes} clientes por escribir`}>{pendientes}</span>
+              )}
+            </span>
             {x.nombre}
           </NavLink>
         ))}
