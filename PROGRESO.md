@@ -1,5 +1,19 @@
 # Progreso de Predia
 
+## Camino a producción y a los primeros clientes ✅ (29/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Cierra todo lo que se podía resolver desde el código de la lista de pendientes para llevar Predia a tus padres y, después, a otras inmobiliarias. Lo que solo puede hacer el dueño (comprar el servidor y el dominio, abrir la cuenta de correo, la clave de OpenAI, la revisión legal) está en [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md), en orden.
+
+- **Despliegue** (`Dockerfile`, `frontend/Dockerfile`, `docker-compose.prod.yml`, `.env.production.example`): tres contenedores (PostgreSQL con pgvector, backend con Tesseract en español y Caddy con HTTPS automático). Solo el proxy publica puertos. Falta una variable obligatoria → error claro. `docker compose config` valida; **las imágenes no se pudieron construir donde se desarrolló (sin Docker)**: la primera construcción en el servidor es la prueba.
+- **Respaldos** (`scripts/respaldo.sh`, `restaurar.sh`, `verificar-respaldo.sh`): comprobación de integridad antes de dar un respaldo por bueno, rotación (14 días diarios, 6 meses los del día 1), copia remota con rclone y aviso a un monitor tipo Healthchecks. **Probados contra un PostgreSQL 16 real** (modo local): respaldo, archivo dañado rechazado, rotación, restauración con fotos incluidas, confirmación y archivo inválido. El modo Docker no se pudo ejecutar.
+- **Correo real:** usuario, clave, autenticación y STARTTLS por variables de entorno; `POST /api/usuarios/correo-de-prueba` (solo ADMIN, a su propia dirección) y botón en Usuarios; el error no filtra el servidor ni el usuario.
+- **Monitoreo:** `GET /api/sistema/salud` (público, solo `{"estado":"ok"}` o 503 si la base de datos no responde); lo usa el healthcheck de Docker y UptimeRobot.
+- **Alta de inmobiliarias clientes:** `ServicioAltaInmobiliaria` (valida NIT y correo repetidos) y `scripts/alta-inmobiliaria.sh`: crea la inmobiliaria y a su administrador **sin contraseña**, con un enlace de 72 horas, sin reiniciar la aplicación. El primer administrador usa el mismo servicio.
+- **Importar inventario desde Excel (CSV):** plantilla descargable, vista previa sin guardar y, al confirmar, todo o nada; errores en español por fila y columna; sinónimos de columna, precios como «$300.000.000», UTF-8 o Windows-1252, código repetido en el archivo o ya existente. Las pruebas encontraron un error real (el encabezado «Área (m²)» no se reconocía) y se corrigió.
+- **Documentación:** `docs/DESPLIEGUE.md` reescrita, `docs/LANZAMIENTO.md`, `docs/GUIA_ASESOR.md` y `docs/legal/` (contrato de servicio, encargado de datos, política y autorización: **borradores que debe revisar un abogado**).
+- **Pruebas:** 26 unitarias nuevas que pasan (lector de CSV, conversor de filas, plantilla, validación del alta). Las de integración nuevas (`SaludApiTest`, `CorreoDePruebaApiTest`, `AltaInmobiliariaApiTest`, `ImportacionInmueblesApiTest`) **están escritas pero no se pudieron ejecutar** (sin Docker): hay que correr `./mvnw test` con Docker.
+- **Fuera de alcance (y por qué):** marca propia por inmobiliaria (logo y colores), pasarela de pagos y publicación en portales: se deciden con el primer cliente grande (ver LANZAMIENTO.md, sección D).
+
 ## Entrega 3 — Inventario sin confusiones: dueño y anuncios ✅ (29/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Boceto aprobado antes de programar. Tercera y última entrega pensada para el trabajo real de los asesores (publican en Marketplace, TikTok e Instagram): no publicar algo ya vendido, no confundirse de precio y saber dónde queda cada inmueble y quién es el dueño. Se aplicaron las propuestas del boceto que no tuvieron respuesta: dueño opcional, canales Marketplace, TikTok, Instagram y «Otro», precio del anuncio automático, y «Para retirar» cuenta vendidos, separados y arrendados.

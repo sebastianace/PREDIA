@@ -193,7 +193,16 @@ Cuando algo se rechaza, el usuario ve que fue «por seguridad» y, si es la revi
 
 ## Producción y HTTPS
 
-Predia no termina TLS: en producción va detrás de un proxy inverso con certificado (por ejemplo Caddy, que lo obtiene y renueva solo) que cifra el envío de los PDF y de la sesión. La guía paso a paso, con el `Caddyfile`, está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). La guía no se ha probado en un servidor real. En desarrollo todo va por `http://localhost`.
+Predia no termina TLS: en producción va detrás de un proxy (Caddy, que obtiene y renueva el certificado solo) que cifra el envío de los PDF y de la sesión. Todo se levanta con un solo comando (`docker-compose.prod.yml`: base de datos, backend y proxy; solo el proxy se abre a internet).
+
+| Documento | Para qué |
+|---|---|
+| [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md) | La lista de lo que falta para llegar a los primeros clientes, y quién lo hace |
+| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Servidor, HTTPS, correo, respaldos, monitoreo, actualizaciones y alta de inmobiliarias |
+| [docs/GUIA_ASESOR.md](docs/GUIA_ASESOR.md) | Una página para que el asesor empiece a usar Predia |
+| [docs/legal/](docs/legal/LEEME.md) | **Borradores** de contrato, encargado de datos, política y autorización (los revisa un abogado) |
+
+Los scripts de `scripts/` (`respaldo.sh`, `restaurar.sh`, `verificar-respaldo.sh`, `alta-inmobiliaria.sh`) están probados contra un PostgreSQL real en modo local. Las imágenes Docker no se han construido en un servidor real: la primera construcción es la prueba. En desarrollo todo va por `http://localhost`.
 
 ## Pruebas
 
