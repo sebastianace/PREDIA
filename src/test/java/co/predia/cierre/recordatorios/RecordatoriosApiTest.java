@@ -286,4 +286,74 @@ class RecordatoriosApiTest extends PruebaIntegracion {
 
         verifyNoInteractions(correo);
     }
+
+    // ---------- Envío por WhatsApp ----------
+
+    private void ponerCelular(Caso c, String telefono) {
+        Propietario p = propietarios.findById(c.negocio().getPropietarioId()).orElseThrow();
+        p.actualizar(p.getTipoPersona(), p.getNombre(), p.getTipoDocumento(), p.getNumeroDocumento(), p.getEmail(),
+                telefono, p.getEstadoCivil());
+        propietarios.save(p);
+    }
+
+    @Test
+    void sinCorreoElAsesorPuedeEnviarPorWhatsAppYQuedaConstanciaSinTocarElCorreo() throws Exception {
+        Caso c = caso("Recordatorio WhatsApp", null);
+        ponerCelular(c, "310 123 4567");
+        Long id = generar(c);
+
+        mvc.perform(get("/api/recordatorios").header("Authorization", bearer(c.asesor())))
+                .andExpect(jsonPath("$[0].numeroWhatsapp").value("573101234567"))
+                .andExpect(jsonPath("$[0].canal").value("CORREO"))
+                .andExpect(jsonPath("$[0].destinatarioEmail").doesNotExist());
+
+        mvc.perform(post("/api/recordatorios/" + id + "/enviado-whatsapp").header("Authorization", bearer(c.asesor())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("ENVIADO"))
+                .andExpect(jsonPath("$.canal").value("WHATSAPP"))
+                .andExpect(jsonPath("$.aprobadoPor").value(c.asesor().getNombre()))
+                .andExpect(jsonPath("$.enviadoEn").isNotEmpty());
+        // Predia no envía nada por WhatsApp, y tampoco por correo: el asesor lo envió desde su número.
+        verifyNoInteractions(correo);
+
+        // Ya no está pendiente: no se puede marcar dos veces.
+        mvc.perform(post("/api/recordatorios/" + id + "/enviado-whatsapp").header("Authorization", bearer(c.asesor())))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void sinUnCelularValidoNoSePuedeMarcarComoEnviadoPorWhatsApp() throws Exception {
+        Caso c = caso("Recordatorio Sin Celular", "jorge@ejemplo.test");
+        ponerCelular(c, "6076331234");
+        Long id = generar(c);
+
+        mvc.perform(get("/api/recordatorios").header("Authorization", bearer(c.asesor())))
+                .andExpect(jsonPath("$[0].numeroWhatsapp").doesNotExist());
+        mvc.perform(post("/api/recordatorios/" + id + "/enviado-whatsapp").header("Authorization", bearer(c.asesor())))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(get("/api/recordatorios").header("Authorization", bearer(c.asesor())))
+                .andExpect(jsonPath("$[0].estado").value("SUGERIDO"));
+    }
+
+    @Test
+    void unAsesorDeOtraInmobiliariaNoPuedeMarcarElRecordatorio() throws Exception {
+        Caso c = caso("Recordatorio WhatsApp Ajeno", null);
+        Long id = generar(c);
+        Usuario ajeno = crearUsuario(crearInmobiliaria("Otra Inmobiliaria WhatsApp"), Rol.ASESOR);
+
+        mvc.perform(post("/api/recordatorios/" + id + "/enviado-whatsapp").header("Authorization", bearer(ajeno)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void elRecordatorioEnviadoPorCorreoQuedaConElCanalCorreo() throws Exception {
+        Caso c = caso("Recordatorio Canal Correo", "jorge@ejemplo.test");
+        doNothing().when(correo).send(any(SimpleMailMessage.class));
+        Long id = generar(c);
+
+        mvc.perform(post("/api/recordatorios/" + id + "/aprobar").header("Authorization", bearer(c.asesor())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("ENVIADO"))
+                .andExpect(jsonPath("$.canal").value("CORREO"));
+    }
 }

@@ -94,6 +94,12 @@ public class RecordatorioController {
         return dto(servicio.aprobar(sesion.usuario(), id), List.of());
     }
 
+    @PostMapping("/recordatorios/{id}/enviado-whatsapp")
+    @Operation(summary = "El asesor lo envió por WhatsApp desde su número y lo confirma. Predia no envía nada por WhatsApp")
+    public RecordatorioDto enviadoPorWhatsapp(@PathVariable Long id) {
+        return dto(servicio.marcarEnviadoPorWhatsapp(sesion.usuario(), id), List.of());
+    }
+
     @PostMapping("/recordatorios/{id}/descartar")
     @Operation(summary = "Descarta un recordatorio sin enviarlo")
     public RecordatorioDto descartar(@PathVariable Long id) {
@@ -110,12 +116,13 @@ public class RecordatorioController {
         Negocio negocio = negocios.findByIdAndInmobiliariaId(r.getNegocioId(), tenant).orElseThrow();
         String inmueble = inmuebles.findByIdAndInmobiliariaId(negocio.getInmuebleId(), tenant)
                 .map(Inmueble::getTitulo).orElse(null);
-        String propietario = propietarios.findByIdAndInmobiliariaId(negocio.getPropietarioId(), tenant)
-                .map(Propietario::getNombre).orElse(null);
+        Propietario dueno = propietarios.findByIdAndInmobiliariaId(negocio.getPropietarioId(), tenant).orElse(null);
+        String propietario = dueno == null ? null : dueno.getNombre();
+        String numeroWhatsapp = dueno == null ? null : co.predia.seguimiento.EnlaceWhatsapp.normalizar(dueno.getTelefono());
         return new RecordatorioDto(r.getId(), r.getNegocioId(), inmueble, propietario, r.getDestinatarioEmail(),
                 r.getEstado(), r.getItems(), r.getAsunto(), r.cuerpoVigente(), r.getCuerpoSugerido(),
                 r.getOrigenTexto(), r.getCreadoEn(), nombre(r.getEditadoPor()), nombre(r.getAprobadoPor()),
-                r.getAprobadoEn(), r.getEnviadoEn(), r.getError(), advertencias);
+                r.getAprobadoEn(), r.getEnviadoEn(), r.getError(), advertencias, r.getCanal(), numeroWhatsapp);
     }
 
     private String nombre(Long usuarioId) {
@@ -129,6 +136,7 @@ public class RecordatorioController {
                                   String destinatarioEmail, EstadoRecordatorio estado, List<ItemRecordatorio> items,
                                   String asunto, String cuerpo, String cuerpoSugerido, OrigenTexto origenTexto,
                                   Instant creadoEn, String editadoPor, String aprobadoPor, Instant aprobadoEn,
-                                  Instant enviadoEn, String error, List<String> advertencias) {
+                                  Instant enviadoEn, String error, List<String> advertencias,
+                                  CanalRecordatorio canal, String numeroWhatsapp) {
     }
 }

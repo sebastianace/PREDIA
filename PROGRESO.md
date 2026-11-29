@@ -1,5 +1,16 @@
 # Progreso de Predia
 
+## Entrega 2 — Firmas próximas y recordatorios por WhatsApp ✅ (29/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Boceto aprobado antes de programar. Los vendedores se atienden por WhatsApp, no por correo: antes, un vendedor sin correo registrado no podía recibir ningún recordatorio, y no había una vista pensada alrededor de la fecha de firma.
+
+- **«Firmas próximas»** (`GET /api/firmas-proximas`, pantalla «Firmas» con insignia en el menú): los negocios abiertos ordenados por la fecha tentativa de firma, con la cuenta regresiva y los documentos que faltan. Grupos (`ReglasFirmas`, Java puro): **Fecha vencida**, **Esta semana** (hoy y los 7 días siguientes), **Más adelante** y **Sin fecha**. No calcula nada nuevo: el semáforo y los faltantes salen del mismo motor de reglas de siempre (`ServicioEstadoDocumental`). El asesor ve sus negocios; el administrador, todos. La insignia cuenta las firmas vencidas o de esta semana que todavía tienen documentos por resolver. «Preparar recordatorio» genera el borrador de siempre; si ya hay uno por aprobar, lleva a él.
+- **Recordatorios por WhatsApp** (V13, `canal CORREO|WHATSAPP`): si el celular del vendedor es válido (10 dígitos que empiezan por 3, con o sin 57), aparece «Enviar por WhatsApp», que abre el chat con el texto actual del cuadro de mensaje; el asesor toca «Enviar» desde su número. Después marca «Ya lo envié por WhatsApp» (`POST /api/recordatorios/{id}/enviado-whatsapp`): se guarda el texto exacto, el canal, quién lo aprobó y cuándo. **Predia no envía nada por WhatsApp.** Sin celular válido el endpoint responde 422 y no cambia el estado; el correo sigue funcionando igual y ya no es obligatorio para recordar a un vendedor.
+- **Interfaz:** pantalla «Firmas» (escritorio y «Más» en el celular), botones de WhatsApp en la bandeja de recordatorios, y «Enviado por WhatsApp/correo» en el historial.
+- **Pruebas:** 5 unitarias nuevas (`ReglasFirmasTest`) que pasan. `FirmasProximasApiTest` (4) y 4 casos nuevos en `RecordatoriosApiTest` (WhatsApp sin correo, sin celular válido, aislamiento entre inmobiliarias y canal del correo) **están escritas pero no se pudieron ejecutar** donde se desarrolló (sin Docker): hay que correr `./mvnw test` con Docker antes de dar la entrega por cerrada.
+- **Verificado:** la interfaz en un navegador, en escritorio y en 375 px, con la API simulada (sin errores de consola ni desbordes).
+- **Fuera de esta entrega:** recordarle documentos al comprador (hoy los recordatorios son solo para el vendedor).
+
 ## Entrega 1 — Seguimiento de clientes ✅ (29/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Pedido por los asesores reales (los padres de Sebastián): cuando un cliente escribe por WhatsApp y no se llega a nada, nadie le vuelve a escribir. Boceto aprobado antes de programar. «La IA sugiere, las reglas deciden y la persona confirma»: Predia **nunca envía nada**.

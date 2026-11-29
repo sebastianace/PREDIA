@@ -333,6 +333,9 @@ export interface Recordatorio {
   enviadoEn: string | null
   error: string | null
   advertencias: string[]
+  canal: 'CORREO' | 'WHATSAPP'
+  /** El celular del propietario en formato internacional (573101234567); null si no tiene uno válido. */
+  numeroWhatsapp: string | null
 }
 
 export interface Requisito {
@@ -762,4 +765,36 @@ export interface SeguimientoCliente {
   motivoDescarte: string | null
   pendienteHoy: { motivo: MotivoSeguimiento; diasSinContacto: number; urgencia: number } | null
   contactos: ContactoCliente[]
+}
+
+
+// ---------- Firmas próximas ----------
+
+export type GrupoFirma = 'FECHA_VENCIDA' | 'ESTA_SEMANA' | 'MAS_ADELANTE' | 'SIN_FECHA'
+
+export interface FirmaProxima {
+  negocioId: number
+  inmueble: string
+  propietario: string
+  fechaFirma: string | null
+  /** Negativo si la fecha ya pasó; null si no hay fecha. */
+  diasRestantes: number | null
+  grupo: GrupoFirma
+  listoParaFirmar: boolean
+  semaforo: string
+  faltan: number
+  vencidos: number
+  porVencer: number
+  pendientes: { nombre: string; estado: string }[]
+  propietarioConWhatsapp: boolean
+  tieneRecordatorioPorAprobar: boolean
+}
+
+export interface FirmasProximas {
+  fecha: string
+  negociosAbiertos: number
+  requierenAtencion: number
+  listosParaFirmar: number
+  sinFecha: number
+  firmas: FirmaProxima[]
 }

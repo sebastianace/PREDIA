@@ -2,7 +2,7 @@ import { Avatar } from './Avatar'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../api/cliente'
-import type { Bandeja } from '../api/tipos'
+import type { Bandeja, FirmasProximas } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
 import { AvisoIa } from './AvisoIa'
 import { Terreno } from './Terreno'
@@ -13,6 +13,7 @@ const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: bool
   { ruta: '/', nombre: 'Inicio', icono: 'inicio', principal: true },
   { ruta: '/seguimiento', nombre: 'Seguimiento', icono: 'telefono', principal: true },
   { ruta: '/negocios', nombre: 'Negocios', icono: 'negocios', principal: true },
+  { ruta: '/firmas', nombre: 'Firmas', icono: 'reloj', principal: false },
   { ruta: '/inventario', nombre: 'Inventario', icono: 'inventario', principal: true },
   { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', principal: false },
   { ruta: '/asistente', nombre: 'Asistente', icono: 'asistente', principal: false },
@@ -36,8 +37,11 @@ export function Plantilla() {
   const { pathname } = useLocation()
   // Cuántos clientes esperan un mensaje hoy: se vuelve a consultar al cambiar de pantalla (p. ej. tras registrar un contacto).
   const [pendientes, setPendientes] = useState(0)
+  // Y cuántas firmas cercanas tienen documentos por resolver.
+  const [firmasEnRiesgo, setFirmasEnRiesgo] = useState(0)
   useEffect(() => {
     api<Bandeja>('/seguimiento/hoy').then((b) => setPendientes(b.pendientes.length)).catch(() => setPendientes(0))
+    api<FirmasProximas>('/firmas-proximas').then((f) => setFirmasEnRiesgo(f.requierenAtencion)).catch(() => setFirmasEnRiesgo(0))
   }, [pathname])
   const secundariaActiva = secciones.some((x) => !x.principal && pathname.startsWith(x.ruta))
   useEffect(() => { setMasAbierto(false) }, [pathname])
@@ -57,6 +61,9 @@ export function Plantilla() {
                     : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               <Icono nombre={s.icono} />
               {s.nombre}
+              {s.ruta === '/firmas' && firmasEnRiesgo > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${firmasEnRiesgo} firmas con documentos por resolver`}>{firmasEnRiesgo}</span>
+              )}
               {s.ruta === '/seguimiento' && pendientes > 0 && (
                 <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${pendientes} clientes por escribir`}>{pendientes}</span>
               )}

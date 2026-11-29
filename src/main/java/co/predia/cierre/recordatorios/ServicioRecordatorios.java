@@ -146,6 +146,28 @@ public class ServicioRecordatorios {
         return recordatorios.save(r);
     }
 
+    /**
+     * El asesor envió el recordatorio por WhatsApp desde su propio número y lo confirma. Predia no envía nada: solo deja
+     * constancia de qué texto salió, por qué canal y quién lo aprobó.
+     */
+    public Recordatorio marcarEnviadoPorWhatsapp(UsuarioActual usuario, Long id) {
+        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        if (r.getEstado() != EstadoRecordatorio.SUGERIDO && r.getEstado() != EstadoRecordatorio.ERROR_ENVIO) {
+            throw new ReglaNegocioException("Este recordatorio ya no está pendiente de envío.");
+        }
+        Long negocioId = r.getNegocioId();
+        Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, usuario.inmobiliariaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
+        Propietario propietario = propietarios.findByIdAndInmobiliariaId(negocio.getPropietarioId(),
+                usuario.inmobiliariaId()).orElseThrow();
+        if (co.predia.seguimiento.EnlaceWhatsapp.normalizar(propietario.getTelefono()) == null) {
+            throw new ReglaNegocioException("El vendedor no tiene un celular válido registrado: agrégalo antes de "
+                    + "enviar por WhatsApp.");
+        }
+        r.marcarEnviadoPorWhatsapp(usuario.id());
+        return recordatorios.save(r);
+    }
+
     public Recordatorio descartar(UsuarioActual usuario, Long id) {
         Recordatorio r = buscar(usuario.inmobiliariaId(), id);
         if (r.getEstado() != EstadoRecordatorio.SUGERIDO) {
