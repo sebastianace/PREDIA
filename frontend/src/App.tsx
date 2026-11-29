@@ -24,6 +24,7 @@ import { FirmasProximas } from './paginas/FirmasProximas'
 import { Seguimiento } from './paginas/Seguimiento'
 import { Solicitudes } from './paginas/Solicitudes'
 import { Inventario } from './paginas/Inventario'
+import { ImportarInventario } from './paginas/ImportarInventario'
 import { Login } from './paginas/Login'
 import { Tasas } from './paginas/Tasas'
 import { ProveedorSesion, useSesion } from './sesion/Sesion'
@@ -60,6 +61,7 @@ function Rutas() {
         <Route index element={<Inicio />} />
         <Route path="asistente" element={<Asistente />} />
         <Route path="inventario" element={<Inventario />} />
+        <Route path="inventario/importar" element={<ImportarInventario />} />
         <Route path="inventario/nuevo" element={<InmuebleForm />} />
         <Route path="inventario/:id/editar" element={<InmuebleForm />} />
         <Route path="clientes" element={<Clientes />} />

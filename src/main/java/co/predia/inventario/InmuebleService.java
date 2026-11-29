@@ -24,12 +24,20 @@ public class InmuebleService {
         if (inmuebles.existsByInmobiliariaIdAndCodigo(inmobiliariaId, codigo)) {
             throw new ReglaNegocioException("Ya existe un inmueble con el código «%s».".formatted(codigo));
         }
-        validarPrecio(s);
-        Inmueble inmueble = new Inmueble(inmobiliariaId, codigo, s.titulo().strip(), s.tipo(), s.operacion());
-        aplicar(inmueble, s);
-        Inmueble guardado = inmuebles.save(inmueble);
+        Inmueble guardado = inmuebles.save(armar(inmobiliariaId, s));
         embeddings.actualizar(guardado);
         return guardado;
+    }
+
+    /**
+     * Arma un inmueble nuevo a partir de la solicitud, sin guardarlo ni calcular su vector. Lo usa la importación en lote:
+     * el vector de los inmuebles que no lo tienen se calcula cuando alguien busca (ver BusquedaInmuebles).
+     */
+    public Inmueble armar(Long inmobiliariaId, SolicitudInmueble s) {
+        validarPrecio(s);
+        Inmueble inmueble = new Inmueble(inmobiliariaId, s.codigo().strip(), s.titulo().strip(), s.tipo(), s.operacion());
+        aplicar(inmueble, s);
+        return inmueble;
     }
 
     public Inmueble actualizar(Long inmobiliariaId, Long id, SolicitudInmueble s) {

@@ -48,7 +48,10 @@ export function Inventario() {
             {inmuebles ? `${inmuebles.length} inmuebles de tu inmobiliaria` : 'Cargando inmuebles…'}
           </p>
         </div>
-        <Link to="/inventario/nuevo" className={`${claseBotonPrimario} shrink-0`}>Nuevo inmueble</Link>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <Link to="/inventario/importar" className="whitespace-nowrap rounded-control border border-linea bg-white px-4 py-2.5 text-sm font-medium text-tinta transition-colors hover:border-niebla">Importar desde Excel</Link>
+          <Link to="/inventario/nuevo" className={`${claseBotonPrimario} shrink-0`}>Nuevo inmueble</Link>
+        </div>
       </div>
 
       {extras && porCorregir > 0 && (

@@ -832,3 +832,22 @@ export interface ExtrasInventario {
   porInmueble: Record<string, ExtraInmueble>
   resumen: { paraRetirar: number; precioViejo: number }
 }
+
+// ---------- Importación del inventario ----------
+
+export interface FilaImportacion {
+  /** El número de fila de la hoja (la 1 es el encabezado). */
+  numero: number
+  codigo: string
+  titulo: string
+  errores: string[]
+}
+
+export interface ReporteImportacion {
+  totalFilas: number
+  validas: number
+  conErrores: number
+  importado: boolean
+  creados: number
+  filas: FilaImportacion[]
+}
