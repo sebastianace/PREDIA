@@ -77,6 +77,10 @@ public class Inmueble {
     @Column(name = "canon_arriendo")
     private BigDecimal canonArriendo;
 
+    /** El dueño (opcional). Es un dato personal: solo el personal lo ve, nunca el comprador. */
+    @Column(name = "propietario_id")
+    private Long propietarioId;
+
     @Column(name = "es_vis", nullable = false)
     private boolean esVis;
 
@@ -117,6 +121,8 @@ public class Inmueble {
         return operacion == Operacion.VENTA ? precioVenta : canonArriendo;
     }
 
+    public Long getPropietarioId() { return propietarioId; }
+    public void setPropietarioId(Long propietarioId) { this.propietarioId = propietarioId; }
     public Long getId() { return id; }
     public Long getInmobiliariaId() { return inmobiliariaId; }
     public String getCodigo() { return codigo; }

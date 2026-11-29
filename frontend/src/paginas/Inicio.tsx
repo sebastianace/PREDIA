@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/cliente'
-import type { EstadoInmueble as Estado, Inmueble, ResumenDiario } from '../api/tipos'
+import type { EstadoInmueble as Estado, ExtrasInventario, Inmueble, ResumenDiario } from '../api/tipos'
 import { CifraAcotada } from '../componentes/Cota'
 import { FotoDeInmueble } from '../componentes/FotoInmueble'
 import { Terreno } from '../componentes/Terreno'
@@ -23,8 +23,10 @@ export function Inicio() {
   const { usuario } = useSesion()
   const [inmuebles, setInmuebles] = useState<Inmueble[] | null>(null)
   const [resumen, setResumen] = useState<ResumenDiario | null>(null)
+  const [anunciosPorCorregir, setAnunciosPorCorregir] = useState(0)
 
   useEffect(() => {
+    api<ExtrasInventario>('/inventario/extras').then((e) => setAnunciosPorCorregir(e.resumen.paraRetirar + e.resumen.precioViejo)).catch(() => setAnunciosPorCorregir(0))
     api<Inmueble[]>('/inmuebles').then(setInmuebles).catch(() => setInmuebles([]))
     api<ResumenDiario>('/resumen-diario').then(setResumen).catch(() => setResumen(null))
   }, [])
@@ -51,6 +53,13 @@ export function Inicio() {
             razon={resumen && resumen.recordatoriosPorAprobar > 0 ? 'Nada sale sin tu aprobación' : undefined} />
         </div>
       </header>
+
+      {anunciosPorCorregir > 0 && (
+        <Link to="/inventario" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-panel border border-sello bg-white px-4 py-3 text-sm hover:bg-papel/50">
+          <span className="text-tinta"><b className="text-sello">{anunciosPorCorregir === 1 ? '1 anuncio por corregir.' : `${anunciosPorCorregir} anuncios por corregir.`}</b> Hay inmuebles vendidos que siguen publicados o anuncios con el precio viejo.</span>
+          <span className="font-semibold text-cobalto">Ver el inventario</span>
+        </Link>
+      )}
 
       <div className="mt-10 grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section aria-labelledby="titulo-ofrecer">

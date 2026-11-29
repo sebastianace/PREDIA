@@ -1,5 +1,18 @@
 # Progreso de Predia
 
+## Entrega 3 — Inventario sin confusiones: dueño y anuncios ✅ (29/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Boceto aprobado antes de programar. Tercera y última entrega pensada para el trabajo real de los asesores (publican en Marketplace, TikTok e Instagram): no publicar algo ya vendido, no confundirse de precio y saber dónde queda cada inmueble y quién es el dueño. Se aplicaron las propuestas del boceto que no tuvieron respuesta: dueño opcional, canales Marketplace, TikTok, Instagram y «Otro», precio del anuncio automático, y «Para retirar» cuenta vendidos, separados y arrendados.
+
+- **Dueño del inmueble** (V14, `inmueble.propietario_id`, opcional): se elige entre los vendedores ya registrados o se registra uno nuevo con su autorización de datos (Ley 1581 de 2012). Solo lo ve el personal. Si el propietario se elimina, el inmueble queda sin dueño y no se borra.
+- **Dónde está publicado** (`publicacion_inmueble`): por canal, el enlace (opcional, solo `http`/`https`), el precio que dice el anuncio y desde cuándo. Un anuncio activo por inmueble y canal (índice único parcial); al retirarlo queda en el historial con su fecha y se puede volver a publicar. Predia **no entra a ninguna red social**: lleva la cuenta y avisa.
+- **Avisos** (`ReglasAnuncios`, Java puro): **RETIRAR** si el inmueble no está disponible y sigue anunciado en algún canal; **PRECIO_VIEJO** si está disponible y algún anuncio muestra un precio distinto al actual (se compara el valor, no la escala). Si se dan las dos, manda RETIRAR. Al activar un canal el precio del anuncio es el actual; «Ya lo corregí» lo pone al día.
+- **API:** `GET /api/inventario/extras` (dueño, anuncios y alerta de cada inmueble, más los totales), `GET/PUT /api/inmuebles/{id}/publicaciones[/{canal}]`, `POST …/retirar` y `…/precio-al-dia`, `PUT /api/inmuebles/{id}/propietario`. Los datos viajan por un endpoint aparte y **no** se agregaron a `InmuebleDto`, para que el dueño nunca llegue por una ruta del comprador.
+- **Interfaz:** la lista del inventario muestra la dirección exacta, el dueño con su celular y WhatsApp, los canales y los avisos rojo y ámbar, más una banda con el total y los filtros «Para retirar» y «Precio viejo»; la ficha del inmueble tiene las secciones «Dueño» y «Dónde está publicado»; al cerrar un negocio (o cambiar el estado a mano) aparece «Retira los anuncios» con un botón «Ya lo retiré» por canal; el menú y el Inicio muestran cuántos anuncios hay por corregir.
+- **Pruebas:** 7 unitarias nuevas (`ReglasAnunciosTest`: reglas y validación del enlace) que pasan. `PublicacionesApiTest` (8) **está escrita pero no se pudo ejecutar** donde se desarrolló (sin Docker): hay que correr `./mvnw test` con Docker antes de dar la entrega por cerrada.
+- **Verificado:** la migración V14 en un PostgreSQL 16 real (el segundo anuncio activo del mismo canal se rechaza, se puede volver a publicar tras retirar, borrar al dueño deja el inmueble sin dueño y borrar el inmueble borra sus anuncios) y la interfaz en un navegador, en escritorio y en 375 px, con la API simulada: sin errores de consola ni desbordes.
+- **Pendiente:** el enlace del anuncio lo escribe el asesor (Predia no lo obtiene). Los inmuebles ya cargados quedan sin dueño y sin anuncios hasta que se completen.
+
 ## Entrega 2 — Firmas próximas y recordatorios por WhatsApp ✅ (29/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Boceto aprobado antes de programar. Los vendedores se atienden por WhatsApp, no por correo: antes, un vendedor sin correo registrado no podía recibir ningún recordatorio, y no había una vista pensada alrededor de la fecha de firma.

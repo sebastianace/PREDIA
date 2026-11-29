@@ -798,3 +798,37 @@ export interface FirmasProximas {
   sinFecha: number
   firmas: FirmaProxima[]
 }
+
+// ---------- Dueño y anuncios del inmueble ----------
+
+export type CanalPublicacion = 'MARKETPLACE' | 'TIKTOK' | 'INSTAGRAM' | 'OTRO'
+export type AlertaAnuncio = 'RETIRAR' | 'PRECIO_VIEJO'
+
+export interface Publicacion {
+  canal: CanalPublicacion
+  enlace: string | null
+  /** El precio que dice el anuncio. */
+  precioPublicado: number
+  publicadoEn: string
+  /** El anuncio muestra un precio distinto al actual del inmueble. */
+  precioDesactualizado: boolean
+}
+
+export interface DuenoInmueble {
+  id: number
+  nombre: string
+  telefono: string | null
+  /** El celular en formato internacional (573101234567); null si no es un celular válido. */
+  numeroWhatsapp: string | null
+}
+
+export interface ExtraInmueble {
+  dueno: DuenoInmueble | null
+  publicaciones: Publicacion[]
+  alerta: AlertaAnuncio | null
+}
+
+export interface ExtrasInventario {
+  porInmueble: Record<string, ExtraInmueble>
+  resumen: { paraRetirar: number; precioViejo: number }
+}

@@ -2,7 +2,7 @@ import { Avatar } from './Avatar'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../api/cliente'
-import type { Bandeja, FirmasProximas } from '../api/tipos'
+import type { Bandeja, ExtrasInventario, FirmasProximas } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
 import { AvisoIa } from './AvisoIa'
 import { Terreno } from './Terreno'
@@ -39,9 +39,12 @@ export function Plantilla() {
   const [pendientes, setPendientes] = useState(0)
   // Y cuántas firmas cercanas tienen documentos por resolver.
   const [firmasEnRiesgo, setFirmasEnRiesgo] = useState(0)
+  // Y cuántos anuncios hay que retirar o corregir.
+  const [anunciosPorCorregir, setAnunciosPorCorregir] = useState(0)
   useEffect(() => {
     api<Bandeja>('/seguimiento/hoy').then((b) => setPendientes(b.pendientes.length)).catch(() => setPendientes(0))
     api<FirmasProximas>('/firmas-proximas').then((f) => setFirmasEnRiesgo(f.requierenAtencion)).catch(() => setFirmasEnRiesgo(0))
+    api<ExtrasInventario>('/inventario/extras').then((e) => setAnunciosPorCorregir(e.resumen.paraRetirar + e.resumen.precioViejo)).catch(() => setAnunciosPorCorregir(0))
   }, [pathname])
   const secundariaActiva = secciones.some((x) => !x.principal && pathname.startsWith(x.ruta))
   useEffect(() => { setMasAbierto(false) }, [pathname])
@@ -61,6 +64,9 @@ export function Plantilla() {
                     : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               <Icono nombre={s.icono} />
               {s.nombre}
+              {s.ruta === '/inventario' && anunciosPorCorregir > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${anunciosPorCorregir} anuncios por corregir`}>{anunciosPorCorregir}</span>
+              )}
               {s.ruta === '/firmas' && firmasEnRiesgo > 0 && (
                 <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${firmasEnRiesgo} firmas con documentos por resolver`}>{firmasEnRiesgo}</span>
               )}
