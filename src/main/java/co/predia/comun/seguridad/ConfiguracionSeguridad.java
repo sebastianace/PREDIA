@@ -62,6 +62,7 @@ public class ConfiguracionSeguridad {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/activar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/invitaciones/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/sistema/salud").permitAll()
                         .requestMatchers("/api/auth/yo").authenticated()
                         // El portal es solo del propietario, y el propietario solo tiene el portal.
                         .requestMatchers("/api/portal/**").hasRole("PROPIETARIO")
