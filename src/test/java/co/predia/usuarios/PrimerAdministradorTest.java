@@ -28,7 +28,8 @@ class PrimerAdministradorTest {
     private final ServicioInvitaciones invitaciones = mock(ServicioInvitaciones.class);
 
     private PrimerAdministrador con(PropiedadesUsuarios.PrimerAdmin datos) {
-        return new PrimerAdministrador(usuarios, inmobiliarias, parametros, invitaciones,
+        var altas = new ServicioAltaInmobiliaria(inmobiliarias, parametros, usuarios, invitaciones);
+        return new PrimerAdministrador(usuarios, altas,
                 new PropiedadesUsuarios("https://predia.ejemplo", "no-responder@ejemplo", datos));
     }
 
