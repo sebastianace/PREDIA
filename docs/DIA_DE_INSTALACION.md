@@ -2,7 +2,9 @@
 
 Predia **no se instala en el portátil**: corre en un servidor y el portátil (y el celular) solo lo abren con el navegador. Lo que se hace ese día es dejarlo listo para trabajar. Marca cada paso.
 
-> Antes de este día debe estar hecho lo de `docs/LANZAMIENTO.md`, sección A, puntos 1 a 8: pruebas con Docker, servidor y dominio, correo, IA decidida, Predia levantado, correo de prueba recibido, respaldos y monitoreo.
+> **¿Sin servidor, en el computador de ellos?** Primero haz `docs/INSTALACION_EN_CASA.md` (pasos 1 a 5) y vuelve aquí en la sección 4. La dirección de Predia será `http://192.168.1.20` (la IP fija que reservaste) y solo abre dentro del Wi-Fi de la casa.
+>
+> Si usas un servidor, antes de este día debe estar hecho lo de `docs/LANZAMIENTO.md`, sección A, puntos 1 a 8: pruebas con Docker, servidor y dominio, correo, IA decidida, Predia levantado, correo de prueba recibido, respaldos y monitoreo.
 
 ## 1. Lo que llevas
 - [ ] La dirección de Predia (por ejemplo `https://predia.tu-dominio.com`) y que abra desde tu propio celular con datos móviles.

@@ -36,6 +36,8 @@ services:
       DB_USER: ${DB_USER:-predia}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env.production}
+      # Con este perfil Predia se niega a arrancar si quedó alguna configuración de desarrollo (ValidadorProduccion).
+      SPRING_PROFILES_ACTIVE: produccion
       DEMO_HABILITADA: "false"
       PREDIA_SWAGGER: "false"
       PREDIA_URL_PUBLICA: https://${PREDIA_DOMINIO:?Define PREDIA_DOMINIO en .env.production}

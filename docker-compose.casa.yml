@@ -1,0 +1,78 @@
+# Predia EN CASA: base de datos, backend y proxy HTTP para usar dentro de la red Wi-Fi, sin dominio ni certificado.
+# Es el mismo programa que producción; solo cambia el proxy (sin HTTPS) y la dirección con que se arman los enlaces.
+# La base de datos y el backend nunca se publican: solo el proxy abre un puerto, y solo para tu red local.
+# NO abras ese puerto en el router (no hagas «port forwarding»): sin HTTPS no debe verse desde internet.
+#
+#   cp .env.casa.example .env.casa    (y completa los valores)
+#   docker compose --env-file .env.casa -f docker-compose.casa.yml up -d --build
+#
+# Guía completa: docs/INSTALACION_EN_CASA.md
+name: predia-casa
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-predia}
+      POSTGRES_USER: ${DB_USER:-predia}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env.casa}
+    volumes:
+      - predia-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-predia} -d ${DB_NAME:-predia}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Sin «ports»: la base de datos nunca se publica fuera de la red de Docker.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-predia}
+      DB_USER: ${DB_USER:-predia}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env.casa}
+      # Con este perfil Predia se niega a arrancar si quedó alguna configuración de desarrollo (ValidadorProduccion).
+      SPRING_PROFILES_ACTIVE: produccion
+      DEMO_HABILITADA: "false"
+      PREDIA_SWAGGER: "false"
+      # La dirección con que los demás abren Predia en tu red, por ejemplo http://192.168.1.20 (ver la guía).
+      PREDIA_URL_PUBLICA: ${PREDIA_URL_CASA:?Define PREDIA_URL_CASA en .env.casa}
+      PREDIA_ADMIN_EMAIL: ${PREDIA_ADMIN_EMAIL:-}
+      PREDIA_ADMIN_NOMBRE: ${PREDIA_ADMIN_NOMBRE:-}
+      PREDIA_INMOBILIARIA_NOMBRE: ${PREDIA_INMOBILIARIA_NOMBRE:-}
+      PREDIA_INMOBILIARIA_NIT: ${PREDIA_INMOBILIARIA_NIT:-}
+      PREDIA_INMOBILIARIA_CIUDAD: ${PREDIA_INMOBILIARIA_CIUDAD:-Bucaramanga}
+      PREDIA_IA_PROVEEDOR: ${PREDIA_IA_PROVEEDOR:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-5.4-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      MAIL_HOST: ${MAIL_HOST:?Define MAIL_HOST (smtp.gmail.com si usas Gmail) en .env.casa}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USUARIO: ${MAIL_USUARIO:-}
+      MAIL_CLAVE: ${MAIL_CLAVE:-}
+      MAIL_AUTENTICAR: ${MAIL_AUTENTICAR:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      PREDIA_CORREO_REMITENTE: ${PREDIA_CORREO_REMITENTE:?Define PREDIA_CORREO_REMITENTE (con Gmail, la misma cuenta) en .env.casa}
+    # Sin «ports»: solo el proxy lo alcanza, por la red interna.
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${PUERTO_WEB:-80}:80"
+    volumes:
+      # El proxy de la casa, sin HTTPS, en lugar del de producción que viene en la imagen.
+      - ./frontend/Caddyfile.casa:/etc/caddy/Caddyfile:ro
+
+volumes:
+  predia-pgdata:

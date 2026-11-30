@@ -1,5 +1,14 @@
 # Progreso de Predia
 
+## Predia en casa (sin gastar) ✅ (30/11/2026)
+
+**Para qué:** que Helen empiece sin pagar servidor ni dominio, usando el computador de sus padres. Es **el mismo repositorio y el mismo programa**: lo propio de cada instalación es su `.env.casa` y su base de datos (ninguno se sube a GitHub).
+
+- **Archivos nuevos:** `docker-compose.casa.yml` (base de datos + backend + proxy; solo se abre un puerto, para la red local), `frontend/Caddyfile.casa` (proxy sin HTTPS), `.env.casa.example` (con Gmail como correo gratis), `casa/respaldar.sh` (respaldo + copia a una USB o carpeta de Drive) y `docs/INSTALACION_EN_CASA.md` (paso a paso, límites, seguridad y cuándo pasar a un servidor).
+- **Cambio de código:** `ValidadorProduccion` acepta `http://` **solo** con direcciones de la red local (localhost, 10.x, 192.168.x, 172.16–31.x, nombres sin puntos o `.local`); con una dirección pública sigue exigiendo `https://`. Prueba nueva con 7 direcciones aceptadas y 6 rechazadas.
+- **Dos errores míos corregidos (de la entrega de producción):** (1) **`SPRING_PROFILES_ACTIVE=produccion` no estaba en `docker-compose.prod.yml`**, así que el validador que se niega a arrancar con configuración de desarrollo nunca corría; ahora sí. (2) **`.env.production` y `respaldos/` no estaban en `.gitignore`** aunque los documentos decían que sí: un `git add` descuidado habría subido claves o datos de clientes. Ahora `.env.*` (menos los `.example`) y `respaldos/` se ignoran.
+- **No verificado:** las imágenes Docker nunca se han construido y esta versión nunca se ha levantado; con el perfil `produccion` activo, un error de configuración que antes pasaba en silencio ahora impide el arranque (con un mensaje que lo nombra). La primera instalación real es la prueba. El correo con Gmail depende de que Google siga aceptando contraseñas de aplicación.
+
 ## Demostración sin marca ✅ (30/11/2026)
 
 `docs/DEMOSTRACION.md`: cómo mostrar Predia a otra inmobiliaria. La inmobiliaria de demostración «Altos» ya existía y no tiene marca (se ve Predia puro); el documento dice dónde correrla (tu computador, nunca la instalación de Helen), con qué usuarios entrar, un recorrido de 10 minutos y cómo volver a Predia puro tras enseñar la marca del cliente. Sin cambios de código.
