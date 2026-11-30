@@ -7,7 +7,7 @@ Lo que ya está hecho en el código y **lo que solo puedes hacer tú**, en el or
 | # | Qué | Quién | Cómo |
 |---|---|---|---|
 | 1 | Correr **toda la suite de pruebas** en tu Mac con Docker (`./mvnw test`). Varias pruebas de integración se escribieron pero no se pudieron ejecutar donde se desarrollaron. | Tú | Si alguna falla, pásame el mensaje. |
-| 2 | Contratar un **servidor** (Ubuntu 24.04, 4 GB de RAM) y un **dominio**. | Tú | `docs/DESPLIEGUE.md`, secciones 1 y 2. |
+| 2 | Contratar un **servidor** (Ubuntu 24.04, 4 GB de RAM) y un **dominio**. | Tú | `docs/DESPLIEGUE.md`, secciones 1 y 2; qué comprar y cuánto cuesta: `docs/COMPRAR_SERVIDOR.md`. |
 | 3 | Abrir una cuenta de **correo transaccional** (Brevo, Resend o SES) y verificar tu dominio. | Tú | Sin esto las invitaciones y recordatorios no llegan. |
 | 4 | Decidir la **IA**: OpenAI (rápido, sin hardware, los textos salen a OpenAI) o modo manual. | Tú | Pon la clave en `.env.production`. |
 | 5 | **Levantar Predia** en el servidor. | Tú (con la guía) | `docs/DESPLIEGUE.md`, secciones 3 y 4. La primera construcción de las imágenes Docker es la prueba real. |

@@ -1,5 +1,9 @@
 # Progreso de Predia
 
+## Guía para comprar el servidor ✅ (30/11/2026)
+
+`docs/COMPRAR_SERVIDOR.md`: qué comprar (servidor, dominio, correo, IA), qué elegir en cada pantalla, orden de un fin de semana y precauciones. Los **precios son aproximados** (sacados de búsquedas públicas, con fuentes que a veces se contradicen) y cambian: hay que confirmarlos al pagar. Es un documento, sin código.
+
 ## Lista del día de instalación ✅ (30/11/2026)
 
 `docs/DIA_DE_INSTALACION.md`: lista de verificación para dejar a Helen trabajando. Aclara que Predia no se instala en el portátil (corre en el servidor; el portátil y los celulares lo abren con el navegador) y recorre portátil, primer ingreso, marca, ajustes, datos reales con una prueba completa (seguimiento, WhatsApp, hoja impresa, correo con logo visto en el celular), celulares, respaldo y qué explicarles. Es un documento, sin cambios de código.
