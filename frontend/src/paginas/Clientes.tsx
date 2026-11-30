@@ -7,6 +7,7 @@ import { claseBotonPrimario, claseInput } from '../componentes/Formulario'
 import { Icono } from '../componentes/Iconos'
 import { PanelAzul } from '../componentes/PanelAzul'
 import { formatoFecha, formatoPesos } from '../formato'
+import { useSesion } from '../sesion/Sesion'
 
 const etiquetaBlanca = 'inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs text-white'
 type Filtro = 'TODOS' | Intencion
@@ -75,6 +76,7 @@ function TarjetaCliente({ c }: { c: Cliente }) {
           {c.email && <span className="inline-flex min-w-0 items-center gap-1.5"><Icono nombre="recordatorios" className="size-4 shrink-0 text-niebla" /><span className="truncate">{c.email}</span></span>}
           {c.telefono && <span className="inline-flex items-center gap-1.5"><Icono nombre="telefono" className="size-4 shrink-0 text-niebla" />{c.telefono}</span>}
           {!c.email && !c.telefono && <span className="text-niebla">Sin datos de contacto</span>}
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${c.asesorNombre ? 'border-linea bg-papel text-grafito' : 'border-ambar text-ambar'}`}>{c.asesorNombre ? `Asesor: ${c.asesorNombre}` : 'Sin asesor'}</span>
         </span>
         <span className="flex items-center gap-4 font-medium text-cobalto">
           <Link to={`/clientes/${c.id}`} className="hover:text-cobalto-hondo">{compra ? 'Ver presupuesto' : 'Ver ficha'}</Link>
@@ -90,6 +92,8 @@ export function Clientes() {
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('TODOS')
+  const { usuario } = useSesion()
+  const [asesorFiltro, setAsesorFiltro] = useState<'TODOS' | 'SIN' | number>('TODOS')
 
   useEffect(() => {
     api<Cliente[]>('/clientes').then(setClientes).catch((e) => setError(e.message))
@@ -105,8 +109,18 @@ export function Clientes() {
     const q = busqueda.trim().toLowerCase()
     return (clientes ?? []).filter((c) =>
       (filtro === 'TODOS' || c.intencion === filtro)
+      && (asesorFiltro === 'TODOS' || (asesorFiltro === 'SIN' ? c.asesorId == null : c.asesorId === asesorFiltro))
       && (q === '' || [c.nombre, c.email ?? '', c.zonas.join(' ')].some((t) => t.toLowerCase().includes(q))))
-  }, [clientes, busqueda, filtro])
+  }, [clientes, busqueda, filtro, asesorFiltro])
+
+  // El filtro por asesor es del administrador, que ve a los clientes de todos.
+  const asesores = useMemo(() => {
+    const m = new Map<number, string>()
+    ;(clientes ?? []).forEach((c) => { if (c.asesorId != null && c.asesorNombre) m.set(c.asesorId, c.asesorNombre) })
+    return [...m.entries()].map(([id, nombre]) => ({ id, nombre }))
+  }, [clientes])
+  const haySinAsesor = (clientes ?? []).some((c) => c.asesorId == null)
+  const cuantosDe = (a: 'TODOS' | 'SIN' | number) => (clientes ?? []).filter((c) => a === 'TODOS' || (a === 'SIN' ? c.asesorId == null : c.asesorId === a)).length
 
   const filtros: { valor: Filtro; texto: string }[] = [
     { valor: 'TODOS', texto: 'Todos' }, { valor: 'COMPRAR', texto: 'Comprar' }, { valor: 'ARRENDAR', texto: 'Arrendar' },
@@ -141,6 +155,17 @@ export function Clientes() {
               </button>
             ))}
           </div>
+          {usuario?.rol === 'ADMIN' && (asesores.length > 1 || haySinAsesor) && (
+            <div role="group" aria-label="Filtrar por asesor" className="flex w-full flex-wrap gap-2">
+              {[{ v: 'TODOS' as const, t: 'Todos los asesores' }, ...asesores.map((a) => ({ v: a.id, t: a.nombre })), ...(haySinAsesor ? [{ v: 'SIN' as const, t: 'Sin asesor' }] : [])].map((o) => (
+                <button key={String(o.v)} type="button" aria-pressed={asesorFiltro === o.v} onClick={() => setAsesorFiltro(o.v)}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                    asesorFiltro === o.v ? 'border-tinta bg-tinta text-white' : o.v === 'SIN' ? 'border-ambar bg-white text-ambar' : 'border-linea bg-white text-tinta hover:border-niebla'}`}>
+                  {o.t} <span className="opacity-60">{cuantosDe(o.v)}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

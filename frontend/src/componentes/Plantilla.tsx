@@ -25,6 +25,7 @@ const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: bool
   { ruta: '/requisitos', nombre: 'Requisitos', icono: 'requisitos', principal: false },
   { ruta: '/equipo', nombre: 'Equipo', icono: 'barras', principal: false, soloAdmin: true },
   { ruta: '/usuarios', nombre: 'Usuarios', icono: 'clientes', principal: false, soloAdmin: true },
+  { ruta: '/ajustes', nombre: 'Ajustes', icono: 'escudo', principal: false, soloAdmin: true },
   { ruta: '/marca', nombre: 'Marca', icono: 'chispa', principal: false, soloAdmin: true },
   { ruta: '/perfil', nombre: 'Mi perfil', icono: 'usuario', principal: false },
 ]
@@ -57,7 +58,7 @@ export function Plantilla() {
       <aside className="sticky top-0 isolate hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-prusia text-white md:flex">
         <Terreno semilla={959} ancho={400} alto={900} niveles={12} className="absolute inset-0 -z-10 size-full text-trazo opacity-[0.22]" />
         <div className="px-7 pb-8 pt-8"><LogoMarca sobre="oscuro" altura={44} /></div>
-        <nav className="flex flex-1 flex-col gap-0.5 px-4" aria-label="Secciones">
+        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-4" aria-label="Secciones">
           {secciones.map((s) => (
             <NavLink key={s.ruta} to={s.ruta} end={s.ruta === '/'}
               className={({ isActive }) =>

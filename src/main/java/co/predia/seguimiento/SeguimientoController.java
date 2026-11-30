@@ -38,7 +38,7 @@ public class SeguimientoController {
     @GetMapping("/seguimiento/hoy")
     @Operation(summary = "Los clientes a quienes hay que escribirles hoy, los más urgentes primero")
     public ServicioSeguimiento.Bandeja hoy() {
-        return servicio.bandeja(sesion.inmobiliariaId());
+        return servicio.bandeja(sesion.usuario());
     }
 
     @PostMapping("/seguimiento/clientes/{id}/borrador")
@@ -50,19 +50,19 @@ public class SeguimientoController {
     @PostMapping("/seguimiento/clientes/{id}/posponer")
     @Operation(summary = "Saca al cliente de la bandeja y lo vuelve a mostrar dentro de unos días")
     public ServicioSeguimiento.Seguimiento posponer(@PathVariable Long id, @Valid @RequestBody Posponer p) {
-        return servicio.posponer(sesion.inmobiliariaId(), id, p.dias());
+        return servicio.posponer(sesion.usuario(), id, p.dias());
     }
 
     @GetMapping("/clientes/{id}/seguimiento")
     @Operation(summary = "Estado, origen e historial de contactos de un cliente")
     public ServicioSeguimiento.Seguimiento detalle(@PathVariable Long id) {
-        return servicio.detalle(sesion.inmobiliariaId(), id);
+        return servicio.detalle(sesion.usuario(), id);
     }
 
     @PutMapping("/clientes/{id}/seguimiento")
     @Operation(summary = "Cambia el estado, el origen o el próximo contacto de un cliente")
     public ServicioSeguimiento.Seguimiento actualizar(@PathVariable Long id, @Valid @RequestBody ActualizarSeguimiento s) {
-        return servicio.actualizar(sesion.inmobiliariaId(), id, new ServicioSeguimiento.SolicitudSeguimiento(
+        return servicio.actualizar(sesion.usuario(), id, new ServicioSeguimiento.SolicitudSeguimiento(
                 s.estado(), s.fuente(), s.motivoDescarte(), s.proximoContacto()));
     }
 

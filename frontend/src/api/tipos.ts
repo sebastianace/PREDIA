@@ -139,6 +139,9 @@ export interface Cliente {
   fotoVersion?: string | null
   fuente?: FuenteCliente
   estadoSeguimiento?: EstadoSeguimiento
+  /** El asesor responsable; null = sin asesor. */
+  asesorId?: number | null
+  asesorNombre?: string | null
   ultimoContactoEn?: string | null
   proximoContacto?: string | null
 }
@@ -722,6 +725,8 @@ export interface ItemBandeja {
   zonas: string[]
   habitacionesMin: number
   tieneWhatsapp: boolean
+  asesorId: number | null
+  asesorNombre: string | null
 }
 
 export interface Bandeja {
@@ -889,4 +894,22 @@ export interface Marca {
   /** Con fondo transparente se puede mostrar en blanco sobre una franja de color. */
   logoTransparente: boolean
   logoVersion: string | null
+}
+
+// ---------- Ajustes de la inmobiliaria ----------
+
+export interface Ajustes {
+  /** Fracciones: 0,30 = 30 %. */
+  pctCuotaMaxIngreso: number
+  pctCuotaInicial: number
+  pctCuotaInicialVis: number
+  plazoDefaultAnios: number
+  diasAlertaVencimiento: number
+  ciudadesConValorizacion: string[]
+  umbralSimilitudRag: number
+  emailRemitente: string | null
+  diasSinContacto: number
+  diasConOferta: number
+  /** true: cada asesor ve solo sus clientes (el administrador ve todos). false: todos ven todos. */
+  clientesPorAsesor: boolean
 }

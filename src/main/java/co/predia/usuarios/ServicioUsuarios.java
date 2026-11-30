@@ -35,9 +35,12 @@ public class ServicioUsuarios {
     private final InmobiliariaRepository inmobiliarias;
     private final ServicioInvitaciones invitaciones;
     private final CorreoInvitaciones correos;
+    private final co.predia.clientes.ClienteRepository clientes;
 
     public ServicioUsuarios(UsuarioRepository usuarios, InmobiliariaRepository inmobiliarias,
-                            ServicioInvitaciones invitaciones, CorreoInvitaciones correos) {
+                            ServicioInvitaciones invitaciones, CorreoInvitaciones correos,
+                            co.predia.clientes.ClienteRepository clientes) {
+        this.clientes = clientes;
         this.usuarios = usuarios;
         this.inmobiliarias = inmobiliarias;
         this.invitaciones = invitaciones;
@@ -84,9 +87,15 @@ public class ServicioUsuarios {
         if (nuevoActivo && !u.tieneContrasena()) {
             throw new ReglaNegocioException("Esta persona todavía no ha creado su contraseña: reenvíale la invitación.");
         }
+        boolean seDesactiva = u.isActivo() && !nuevoActivo;
         u.cambiarRol(nuevoRol);
         u.cambiarActivo(nuevoActivo);
-        return dto(usuarios.save(u), admin);
+        Usuario guardado = usuarios.save(u);
+        if (seDesactiva) {
+            // Sus clientes no se pierden ni pasan solos a otro: quedan «sin asesor» y el administrador los reparte.
+            clientes.liberarDeAsesor(admin.inmobiliariaId(), u.getId());
+        }
+        return dto(guardado, admin);
     }
 
     @Transactional

@@ -37,7 +37,7 @@ Usen Predia **en su trabajo real** durante una semana, sin explicaciones extra. 
 - **Publicar en Finca Raíz o Metrocuadrado**, y WhatsApp por API oficial (hoy es por enlace: el asesor toca «Enviar»).
 - **App móvil instalable** (PWA) y **firma electrónica** de documentos.
 - **Recordarle documentos al comprador** (hoy los recordatorios son para el vendedor).
-- Una **pantalla para ajustar los parámetros** (días sin contacto, porcentajes de cuota): hoy se cambian por la API como administrador.
+- ~~Pantalla de parámetros~~ y ~~que cada asesor vea solo sus clientes~~ **ya existen** (menú **Ajustes**: «Cómo trabaja tu equipo» y los parámetros de seguimiento y crédito).
 
 ## E. Cada mes
 

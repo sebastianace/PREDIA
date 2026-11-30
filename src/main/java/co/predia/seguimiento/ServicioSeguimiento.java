@@ -1,6 +1,7 @@
 package co.predia.seguimiento;
 
 import co.predia.cierre.recordatorios.OrigenTexto;
+import co.predia.clientes.AccesoClientes;
 import co.predia.clientes.Cliente;
 import co.predia.clientes.ClienteRepository;
 import co.predia.clientes.EstadoSeguimiento;
@@ -59,11 +60,14 @@ public class ServicioSeguimiento {
     private final FotoPerfilRepositorio fotos;
     private final InmobiliariaRepository inmobiliarias;
     private final Clock reloj;
+    private final AccesoClientes acceso;
 
     public ServicioSeguimiento(ClienteRepository clientes, ContactoClienteRepository contactos,
                                InmuebleRepository inmuebles, ParametrosInmobiliariaRepository parametros,
                                PresupuestoService presupuestos, RedactorSeguimiento redactor, UsuarioRepository usuarios,
-                               FotoPerfilRepositorio fotos, InmobiliariaRepository inmobiliarias, Clock reloj) {
+                               FotoPerfilRepositorio fotos, InmobiliariaRepository inmobiliarias, Clock reloj,
+                               AccesoClientes acceso) {
+        this.acceso = acceso;
         this.clientes = clientes;
         this.contactos = contactos;
         this.inmuebles = inmuebles;
@@ -81,7 +85,7 @@ public class ServicioSeguimiento {
     public record ItemBandeja(Long clienteId, String nombre, String fotoVersion, Intencion intencion,
                               FuenteCliente fuente, EstadoSeguimiento estado, ReglasSeguimiento.Motivo motivo,
                               long diasSinContacto, BigDecimal tope, List<String> zonas, short habitacionesMin,
-                              boolean tieneWhatsapp) {
+                              boolean tieneWhatsapp, Long asesorId, String asesorNombre) {
     }
 
     public record Bandeja(LocalDate fecha, int diasSinContacto, Map<EstadoSeguimiento, Long> resumen,
@@ -118,14 +122,17 @@ public class ServicioSeguimiento {
     // ---------- Bandeja ----------
 
     @Transactional(readOnly = true)
-    public Bandeja bandeja(Long inmobiliariaId) {
+    public Bandeja bandeja(UsuarioActual usuario) {
+        Long inmobiliariaId = usuario.inmobiliariaId();
         LocalDate hoy = LocalDate.now(reloj);
         ParametrosInmobiliaria params = params(inmobiliariaId);
         Map<Long, String> fotoDe = fotos.versiones(inmobiliariaId, SujetoFoto.CLIENTE);
         List<Object[]> filas = new ArrayList<>();
-        for (Cliente c : clientes.findByInmobiliariaIdOrderByNombreAsc(inmobiliariaId)) {
+        List<Cliente> visibles = acceso.listar(usuario);
+        Map<Long, String> asesores = nombresDeAsesores(inmobiliariaId, visibles);
+        for (Cliente c : visibles) {
             ReglasSeguimiento.evaluar(c.getEstadoSeguimiento(), c.getUltimoContactoEn(), c.getCreadoEn(),
-                    c.getProximoContacto(), hoy, params.getDiasSinContacto(), reloj.getZone())
+                    c.getProximoContacto(), hoy, params.getDiasSinContacto(), params.getDiasConOferta(), reloj.getZone())
                     .ifPresent(p -> filas.add(new Object[]{c, p}));
         }
         filas.sort((a, b) -> Integer.compare(((ReglasSeguimiento.Pendiente) b[1]).urgencia(),
@@ -140,7 +147,7 @@ public class ServicioSeguimiento {
             items.add(new ItemBandeja(c.getId(), c.getNombre(), fotoDe.get(c.getId()), c.getIntencion(), c.getFuente(),
                     c.getEstadoSeguimiento(), p.motivo(), p.diasSinContacto(), tope(inmobiliariaId, c, params),
                     List.copyOf(c.getZonas()), c.getHabitacionesMin(),
-                    EnlaceWhatsapp.normalizar(c.getTelefono()) != null));
+                    EnlaceWhatsapp.normalizar(c.getTelefono()) != null, c.getAsesorId(), asesores.get(c.getAsesorId())));
         }
         return new Bandeja(hoy, params.getDiasSinContacto(), resumen, items);
     }
@@ -149,7 +156,7 @@ public class ServicioSeguimiento {
 
     @Transactional(readOnly = true)
     public BorradorDto borrador(UsuarioActual usuario, Long clienteId) {
-        Cliente cliente = buscar(usuario.inmobiliariaId(), clienteId);
+        Cliente cliente = acceso.obtener(usuario, clienteId);
         ParametrosInmobiliaria params = params(usuario.inmobiliariaId());
         BigDecimal tope = tope(usuario.inmobiliariaId(), cliente, params);
 
@@ -185,7 +192,7 @@ public class ServicioSeguimiento {
 
     @Transactional
     public Seguimiento registrarContacto(UsuarioActual usuario, Long clienteId, SolicitudContacto s) {
-        Cliente cliente = buscar(usuario.inmobiliariaId(), clienteId);
+        Cliente cliente = acceso.obtener(usuario, clienteId);
         LocalDate hoy = LocalDate.now(reloj);
         if (s.proximoContacto() != null && s.proximoContacto().isBefore(hoy)) {
             throw new ReglaNegocioException("El próximo contacto no puede ser una fecha pasada.");
@@ -204,12 +211,12 @@ public class ServicioSeguimiento {
             aplicarEstado(cliente, s.estado(), s.motivoDescarte());
         }
         clientes.save(cliente);
-        return detalle(usuario.inmobiliariaId(), clienteId);
+        return detalle(usuario, clienteId);
     }
 
     @Transactional
-    public Seguimiento actualizar(Long inmobiliariaId, Long clienteId, SolicitudSeguimiento s) {
-        Cliente cliente = buscar(inmobiliariaId, clienteId);
+    public Seguimiento actualizar(UsuarioActual usuario, Long clienteId, SolicitudSeguimiento s) {
+        Cliente cliente = acceso.obtener(usuario, clienteId);
         if (s.fuente() != null) {
             cliente.cambiarFuente(s.fuente());
         }
@@ -223,24 +230,25 @@ public class ServicioSeguimiento {
             cliente.programarProximoContacto(s.proximoContacto());
         }
         clientes.save(cliente);
-        return detalle(inmobiliariaId, clienteId);
+        return detalle(usuario, clienteId);
     }
 
     /** «Posponer»: el cliente sale de la bandeja y vuelve a aparecer dentro de los días indicados. */
     @Transactional
-    public Seguimiento posponer(Long inmobiliariaId, Long clienteId, int dias) {
-        Cliente cliente = buscar(inmobiliariaId, clienteId);
+    public Seguimiento posponer(UsuarioActual usuario, Long clienteId, int dias) {
+        Cliente cliente = acceso.obtener(usuario, clienteId);
         if (cliente.getEstadoSeguimiento().estaCerrado()) {
             throw new ReglaNegocioException("Este cliente ya está cerrado: no hay nada que posponer.");
         }
         cliente.programarProximoContacto(LocalDate.now(reloj).plusDays(dias));
         clientes.save(cliente);
-        return detalle(inmobiliariaId, clienteId);
+        return detalle(usuario, clienteId);
     }
 
     @Transactional(readOnly = true)
-    public Seguimiento detalle(Long inmobiliariaId, Long clienteId) {
-        Cliente c = buscar(inmobiliariaId, clienteId);
+    public Seguimiento detalle(UsuarioActual usuario, Long clienteId) {
+        Long inmobiliariaId = usuario.inmobiliariaId();
+        Cliente c = acceso.obtener(usuario, clienteId);
         ParametrosInmobiliaria params = params(inmobiliariaId);
         List<ContactoCliente> historial = contactos
                 .findByInmobiliariaIdAndClienteIdOrderByCreadoEnDescIdDesc(inmobiliariaId, clienteId);
@@ -261,9 +269,9 @@ public class ServicioSeguimiento {
         ZoneId zona = reloj.getZone();
         LocalDate hoy = LocalDate.now(reloj);
         var pendiente = ReglasSeguimiento.evaluar(c.getEstadoSeguimiento(), c.getUltimoContactoEn(), c.getCreadoEn(),
-                c.getProximoContacto(), hoy, params.getDiasSinContacto(), zona).orElse(null);
+                c.getProximoContacto(), hoy, params.getDiasSinContacto(), params.getDiasConOferta(), zona).orElse(null);
         LocalDate proximo = ReglasSeguimiento.proximaFecha(c.getEstadoSeguimiento(), c.getUltimoContactoEn(),
-                c.getCreadoEn(), c.getProximoContacto(), params.getDiasSinContacto(), zona).orElse(null);
+                c.getCreadoEn(), c.getProximoContacto(), params.getDiasSinContacto(), params.getDiasConOferta(), zona).orElse(null);
         return new Seguimiento(c.getId(), c.getFuente(), c.getEstadoSeguimiento(), c.getUltimoContactoEn(), proximo,
                 c.getMotivoDescarte(), pendiente, dtos);
     }
@@ -289,9 +297,10 @@ public class ServicioSeguimiento {
         }
     }
 
-    private Cliente buscar(Long inmobiliariaId, Long clienteId) {
-        return clientes.findByIdAndInmobiliariaId(clienteId, inmobiliariaId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", clienteId));
+    private Map<Long, String> nombresDeAsesores(Long inmobiliariaId, List<Cliente> lista) {
+        Set<Long> ids = lista.stream().map(Cliente::getAsesorId).filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        return usuarios.findAllById(ids).stream().filter(u -> u.getInmobiliariaId().equals(inmobiliariaId))
+                .collect(Collectors.toMap(Usuario::getId, Usuario::getNombre));
     }
 
     private ParametrosInmobiliaria params(Long inmobiliariaId) {

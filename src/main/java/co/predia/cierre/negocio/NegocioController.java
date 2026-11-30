@@ -95,7 +95,7 @@ public class NegocioController {
     @PutMapping("/{id}")
     @Operation(summary = "Actualiza el negocio (fecha de firma, apoderado, hipoteca, estado)")
     public NegocioDto actualizar(@PathVariable Long id, @Valid @RequestBody SolicitudNegocio s) {
-        return dto(servicio.actualizar(sesion.inmobiliariaId(), id, s.aDatos()));
+        return dto(servicio.actualizar(sesion.usuario(), id, s.aDatos()));
     }
 
     @GetMapping("/{id}/estado-documental")

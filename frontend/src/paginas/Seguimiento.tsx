@@ -8,6 +8,7 @@ import { Icono } from '../componentes/Iconos'
 import { PanelAzul } from '../componentes/PanelAzul'
 import { ESTADOS, FUENTES, esUrgente, textoEstado, textoFuente, textoMotivo } from '../componentes/seguimiento'
 import { formatoFecha, formatoPesos } from '../formato'
+import { useSesion } from '../sesion/Sesion'
 
 const claseWhatsapp =
   'inline-flex items-center gap-2 whitespace-nowrap rounded-control bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800'
@@ -179,6 +180,8 @@ export function Seguimiento() {
   const [error, setError] = useState<string | null>(null)
   const [fuente, setFuente] = useState<FuenteCliente | 'TODAS'>('TODAS')
   const [abierto, setAbierto] = useState<number | null>(null)
+  const { usuario } = useSesion()
+  const [asesorFiltro, setAsesorFiltro] = useState<'TODOS' | 'SIN' | number>('TODOS')
 
   const cargar = useCallback(() => {
     api<Bandeja>('/seguimiento/hoy').then((b) => { setBandeja(b); setError(null) }).catch((e) => setError(e.message))
@@ -188,7 +191,15 @@ export function Seguimiento() {
   const fuentesPresentes = useMemo(
     () => FUENTES.filter((f) => bandeja?.pendientes.some((p) => p.fuente === f.valor)), [bandeja])
   const visibles = useMemo(
-    () => (bandeja?.pendientes ?? []).filter((p) => fuente === 'TODAS' || p.fuente === fuente), [bandeja, fuente])
+    () => (bandeja?.pendientes ?? []).filter((p) => (fuente === 'TODAS' || p.fuente === fuente)
+      && (asesorFiltro === 'TODOS' || (asesorFiltro === 'SIN' ? p.asesorId == null : p.asesorId === asesorFiltro))), [bandeja, fuente, asesorFiltro])
+  const asesoresPendientes = useMemo(() => {
+    const m = new Map<number, string>()
+    ;(bandeja?.pendientes ?? []).forEach((p) => { if (p.asesorId != null && p.asesorNombre) m.set(p.asesorId, p.asesorNombre) })
+    return [...m.entries()].map(([id, nombre]) => ({ id, nombre }))
+  }, [bandeja])
+  const haySinAsesor = (bandeja?.pendientes ?? []).some((p) => p.asesorId == null)
+  const cuantosDe = (a: 'TODOS' | 'SIN' | number) => (bandeja?.pendientes ?? []).filter((p) => a === 'TODOS' || (a === 'SIN' ? p.asesorId == null : p.asesorId === a)).length
 
   const listo = () => { setAbierto(null); cargar() }
   const total = bandeja?.pendientes.length ?? 0
@@ -217,6 +228,18 @@ export function Seguimiento() {
       </PanelAzul>
 
       {error && <div className="mt-5"><Aviso tipo="error">{error}</Aviso></div>}
+
+      {usuario?.rol === 'ADMIN' && bandeja && total > 0 && (asesoresPendientes.length > 1 || haySinAsesor) && (
+        <div role="group" aria-label="Filtrar por asesor" className="mt-5 flex flex-wrap gap-2">
+          {[{ v: 'TODOS' as const, t: 'Todos los asesores' }, ...asesoresPendientes.map((a) => ({ v: a.id, t: a.nombre })), ...(haySinAsesor ? [{ v: 'SIN' as const, t: 'Sin asesor' }] : [])].map((o) => (
+            <button key={String(o.v)} type="button" aria-pressed={asesorFiltro === o.v} onClick={() => setAsesorFiltro(o.v)}
+              className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                asesorFiltro === o.v ? 'border-tinta bg-tinta text-white' : o.v === 'SIN' ? 'border-ambar bg-white text-ambar' : 'border-linea bg-white text-tinta hover:border-niebla'}`}>
+              {o.t} <span className="opacity-60">{cuantosDe(o.v)}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {bandeja && total > 0 && fuentesPresentes.length > 1 && (
         <div role="group" aria-label="Filtrar por origen" className="mt-5 flex flex-wrap gap-2">

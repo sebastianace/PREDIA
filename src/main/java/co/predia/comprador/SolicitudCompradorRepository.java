@@ -18,12 +18,12 @@ public interface SolicitudCompradorRepository extends JpaRepository<SolicitudCom
     /** Las solicitudes sin atender de toda la inmobiliaria (lo que ve el ADMIN). */
     List<SolicitudComprador> findByInmobiliariaIdAndAtendidaEnIsNullOrderByCreadaEnAsc(Long inmobiliariaId);
 
-    /** Las sin atender de los clientes que registró un asesor (lo que ve el ASESOR). */
+    /** Las sin atender de los clientes de un asesor: su asesor responsable actual (lo que ve el ASESOR). */
     @Query("""
             select s from SolicitudComprador s
             where s.inmobiliariaId = :inmobiliariaId and s.atendidaEn is null
               and s.clienteId in (select c.id from Cliente c
-                                  where c.inmobiliariaId = :inmobiliariaId and c.autorizacionRegistradaPor = :asesorId)
+                                  where c.inmobiliariaId = :inmobiliariaId and c.asesorId = :asesorId)
             order by s.creadaEn asc""")
     List<SolicitudComprador> pendientesDelAsesor(@Param("inmobiliariaId") Long inmobiliariaId,
                                                  @Param("asesorId") Long asesorId);

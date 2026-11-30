@@ -81,6 +81,10 @@ public class Cliente {
     @Column(name = "motivo_descarte")
     private String motivoDescarte;
 
+    /** El asesor responsable. Nace del que registró al cliente; null = sin asesor. Lo cambia el administrador. */
+    @Column(name = "asesor_id")
+    private Long asesorId;
+
     @Column(name = "autorizacion_datos", nullable = false, updatable = false)
     private boolean autorizacionDatos;
 
@@ -104,6 +108,11 @@ public class Cliente {
         this.autorizacionDatos = true;
         this.autorizacionFecha = Instant.now();
         this.autorizacionRegistradaPor = registradaPor;
+        this.asesorId = registradaPor;
+    }
+
+    public void asignarAsesor(Long asesorId) {
+        this.asesorId = asesorId;
     }
 
     @PreUpdate
@@ -168,6 +177,7 @@ public class Cliente {
     public Long getAutorizacionRegistradaPor() { return autorizacionRegistradaPor; }
     public Instant getAutorizacionFecha() { return autorizacionFecha; }
     public Instant getCreadoEn() { return creadoEn; }
+    public Long getAsesorId() { return asesorId; }
     public FuenteCliente getFuente() { return fuente; }
     public EstadoSeguimiento getEstadoSeguimiento() { return estadoSeguimiento; }
     public Instant getUltimoContactoEn() { return ultimoContactoEn; }

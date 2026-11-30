@@ -99,7 +99,7 @@ export function SeguimientoCliente({ clienteId }: { clienteId: number }) {
         )}
         {s.estado === 'DESCARTADO' && s.motivoDescarte && <p className="text-sm text-grafito">Motivo del descarte: {s.motivoDescarte}</p>}
 
-        <dl className="grid gap-3 text-sm sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
+        <dl className="grid gap-3 text-sm sm:grid-cols-[minmax(11.5rem,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
             <dt className="rotulo text-niebla">Llegó por</dt>
             <dd>

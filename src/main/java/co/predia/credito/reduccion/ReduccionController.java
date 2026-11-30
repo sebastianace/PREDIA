@@ -28,7 +28,10 @@ public class ReduccionController {
     private final SimuladorReduccionService simulador;
     private final SesionActual sesion;
 
-    public ReduccionController(SimuladorReduccionService simulador, SesionActual sesion) {
+    private final co.predia.clientes.AccesoClientes acceso;
+
+    public ReduccionController(SimuladorReduccionService simulador, SesionActual sesion, co.predia.clientes.AccesoClientes acceso) {
+        this.acceso = acceso;
         this.simulador = simulador;
         this.sesion = sesion;
     }
@@ -36,6 +39,9 @@ public class ReduccionController {
     @PostMapping("/simular")
     @Operation(summary = "Simula abonos extraordinarios a un crédito hipotecario existente (Ley 546 de 1999)")
     public SimulacionReduccion simular(@Valid @RequestBody SolicitudReduccion s) {
+        if (s.clienteId() != null) {
+            acceso.obtener(sesion.usuario(), s.clienteId());   // un cliente ajeno responde «no existe»
+        }
         return simulador.simular(sesion.inmobiliariaId(),
                 new SimuladorReduccionService.Solicitud(s.clienteId(), s.banco(), s.saldo(), s.tasaEa(),
                         s.cuotasPendientes(), s.seguroMensual(), s.modo(), s.frecuencia(), s.abonos(),

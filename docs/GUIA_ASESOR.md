@@ -26,6 +26,10 @@ En la **ficha del cliente → Seguimiento**: cambia su estado (Nuevo, Conversand
 - **Inventario → Nuevo inmueble**, o **Importar desde Excel** si tienes muchos: baja la plantilla, pega tus inmuebles y súbela; primero te dice qué filas tienen errores y no guarda nada hasta que todo esté bien.
 - En la ficha de cada inmueble: **Dueño** (a quién llamar) y **Dónde está publicado** (Marketplace, TikTok, Instagram, otro).
 
+## Si tu inmobiliaria separa los clientes por asesor
+
+Si el administrador activó «Cada asesor ve solo sus clientes» (menú **Ajustes**), ves y atiendes únicamente los clientes que tienes a tu cargo; los que registras quedan a tu nombre. Si necesitas que alguien más atienda a uno de tus clientes, pídeselo al administrador: solo él puede cambiar de asesor a un cliente.
+
 ## Lo que Predia NO hace
 
 - **No envía nada solo**: ni correos, ni WhatsApp. Siempre pasas tú.

@@ -30,6 +30,7 @@ import java.util.Optional;
 public class ServicioAccesoComprador {
 
     private final ClienteRepository clientes;
+    private final co.predia.clientes.AccesoClientes acceso;
     private final UsuarioRepository usuarios;
     private final InmobiliariaRepository inmobiliarias;
     private final ServicioInvitaciones invitaciones;
@@ -37,7 +38,8 @@ public class ServicioAccesoComprador {
 
     public ServicioAccesoComprador(ClienteRepository clientes, UsuarioRepository usuarios,
                                    InmobiliariaRepository inmobiliarias, ServicioInvitaciones invitaciones,
-                                   CorreoInvitaciones correos) {
+                                   CorreoInvitaciones correos, co.predia.clientes.AccesoClientes acceso) {
+        this.acceso = acceso;
         this.clientes = clientes;
         this.usuarios = usuarios;
         this.inmobiliarias = inmobiliarias;
@@ -118,8 +120,7 @@ public class ServicioAccesoComprador {
     }
 
     private Cliente cliente(UsuarioActual asesor, Long id) {
-        return clientes.findByIdAndInmobiliariaId(id, asesor.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", id));
+        return acceso.obtener(asesor, id);
     }
 
     private static String exigirCorreo(Cliente c) {

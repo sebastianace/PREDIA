@@ -1,5 +1,18 @@
 # Progreso de Predia
 
+## Cada asesor, sus clientes · Ajustes ✅ (30/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Una inmobiliaria con varios asesores quiere que cada uno vea solo los suyos; tus padres, que trabajan en equipo, no. Por eso es **una opción de la inmobiliaria**, apagada por defecto (nada cambia para quien ya usa Predia). Boceto aprobado antes de programar.
+
+- **Datos** (V16): `cliente.asesor_id` (nace del asesor que registró al cliente; `NULL` = sin asesor) y, en los parámetros, `clientes_por_asesor` (falso por defecto) y `dias_con_oferta` (2).
+- **Una sola regla** (`AccesoClientes`): con la opción encendida, un ASESOR ve solo sus clientes (los «sin asesor» no son de nadie) y el ADMIN ve todos; un cliente fuera de alcance responde «no existe», igual que uno inexistente. Se aplicó a **todos** los caminos que leen clientes: lista, ficha, edición, supresión, presupuesto, fotos, seguimiento (hoy, ficha, borrador, contactos, posponer), inmuebles compartidos, simuladores de crédito y de reducción, el asistente, el alta de negocios (el comprador debe ser un cliente que el asesor ve), el acceso del comprador y las solicitudes.
+- **Salvaguarda:** `ReglaDeAccesoAClientesTest` lee el código y **falla si aparece una lectura directa de clientes** fuera de una lista corta de excepciones justificadas, para que el código futuro no abra un camino sin querer (se comprobó introduciendo una violación a propósito).
+- **Asesor responsable:** `PUT /api/clientes/{id}/asesor` (solo ADMIN, solo una persona activa del personal de la misma inmobiliaria). Al desactivar a un asesor, sus clientes quedan **sin asesor** (nada se borra) y el administrador los reparte. El comprador y las solicitudes ven al asesor actual.
+- **Ajustes** (menú, solo ADMIN): la opción de equipo, días sin contacto y con oferta (`ReglasSeguimiento` los recibe como parámetro), % de cuota máxima e inicial (también VIS), plazo, aviso de vencimientos y correo remitente. Lo que la pantalla no edita se conserva.
+- **Interfaz:** asesor en cada tarjeta de cliente, filtros por asesor (con «Sin asesor») en Clientes y en Seguimiento para el administrador, y «Asesor responsable» con cambio de asesor en la ficha. El menú lateral ahora se desplaza si no cabe.
+- **Pruebas:** 9 unitarias nuevas que pasan (`AccesoClientesTest` 7 y `ReglaDeAccesoAClientesTest` 2); las de reglas de seguimiento ya existentes siguen pasando con los días con oferta configurables. `ClientesPorAsesorApiTest` (8: cada camino con un asesor restringido, el asistente, los negocios, reasignar, desactivar, cliente nuevo y ajustes) **está escrita pero no se pudo ejecutar** (sin Docker). **Verificado:** la interfaz en un navegador (Ajustes, Clientes con filtro por asesor y la ficha).
+- **Pendiente:** logo en el correo e ícono propio de la pestaña y del celular.
+
 ## Marca por inmobiliaria ✅ (30/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Cada inmobiliaria ve Predia con su nombre, su logo y sus colores: una sola aplicación y la marca como configuración, no una copia del programa. Boceto aprobado antes de programar, con la marca de Helen Rodríguez (piloto: los padres de Sebastián). Ajustes pedidos: sin «con tecnología Predia» y sin sitio web (campo opcional, vacío para Helen).

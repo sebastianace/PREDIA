@@ -36,6 +36,12 @@ public final class ReglasSeguimiento {
     public static Optional<Pendiente> evaluar(EstadoSeguimiento estado, Instant ultimoContacto, Instant creadoEn,
                                               LocalDate proximoContacto, LocalDate hoy, int diasSinContacto,
                                               ZoneId zona) {
+        return evaluar(estado, ultimoContacto, creadoEn, proximoContacto, hoy, diasSinContacto, DIAS_CON_OFERTA, zona);
+    }
+
+    public static Optional<Pendiente> evaluar(EstadoSeguimiento estado, Instant ultimoContacto, Instant creadoEn,
+                                              LocalDate proximoContacto, LocalDate hoy, int diasSinContacto,
+                                              int diasConOferta, ZoneId zona) {
         if (estado.estaCerrado()) {
             return Optional.empty();
         }
@@ -47,7 +53,7 @@ public final class ReglasSeguimiento {
                 return Optional.empty();
             }
         } else {
-            int plazo = estado == EstadoSeguimiento.CON_OFERTA ? Math.min(DIAS_CON_OFERTA, diasSinContacto)
+            int plazo = estado == EstadoSeguimiento.CON_OFERTA ? Math.min(diasConOferta, diasSinContacto)
                     : diasSinContacto;
             if (dias < plazo) {
                 return Optional.empty();
@@ -68,6 +74,12 @@ public final class ReglasSeguimiento {
      */
     public static Optional<LocalDate> proximaFecha(EstadoSeguimiento estado, Instant ultimoContacto, Instant creadoEn,
                                                    LocalDate proximoContacto, int diasSinContacto, ZoneId zona) {
+        return proximaFecha(estado, ultimoContacto, creadoEn, proximoContacto, diasSinContacto, DIAS_CON_OFERTA, zona);
+    }
+
+    public static Optional<LocalDate> proximaFecha(EstadoSeguimiento estado, Instant ultimoContacto, Instant creadoEn,
+                                                   LocalDate proximoContacto, int diasSinContacto, int diasConOferta,
+                                                   ZoneId zona) {
         if (estado.estaCerrado()) {
             return Optional.empty();
         }
@@ -75,7 +87,7 @@ public final class ReglasSeguimiento {
             return Optional.of(proximoContacto);
         }
         LocalDate referencia = referencia(ultimoContacto, creadoEn, LocalDate.now(zona), zona);
-        int plazo = estado == EstadoSeguimiento.CON_OFERTA ? Math.min(DIAS_CON_OFERTA, diasSinContacto) : diasSinContacto;
+        int plazo = estado == EstadoSeguimiento.CON_OFERTA ? Math.min(diasConOferta, diasSinContacto) : diasSinContacto;
         return Optional.of(referencia.plusDays(plazo));
     }
 
