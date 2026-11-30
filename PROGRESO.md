@@ -1,5 +1,9 @@
 # Progreso de Predia
 
+## Demostración sin marca ✅ (30/11/2026)
+
+`docs/DEMOSTRACION.md`: cómo mostrar Predia a otra inmobiliaria. La inmobiliaria de demostración «Altos» ya existía y no tiene marca (se ve Predia puro); el documento dice dónde correrla (tu computador, nunca la instalación de Helen), con qué usuarios entrar, un recorrido de 10 minutos y cómo volver a Predia puro tras enseñar la marca del cliente. Sin cambios de código.
+
 ## Guía para comprar el servidor ✅ (30/11/2026)
 
 `docs/COMPRAR_SERVIDOR.md`: qué comprar (servidor, dominio, correo, IA), qué elegir en cada pantalla, orden de un fin de semana y precauciones. Los **precios son aproximados** (sacados de búsquedas públicas, con fuentes que a veces se contradicen) y cambian: hay que confirmarlos al pagar. Es un documento, sin código.
