@@ -4,7 +4,11 @@ import co.predia.comun.seguridad.SesionActual;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * La marca de la inmobiliaria. Leerla es de cualquier usuario (el personal, los propietarios y los compradores la ven en
@@ -66,5 +72,37 @@ public class MarcaController {
     @Operation(summary = "Quita el logo (solo ADMIN)")
     public ServicioMarca.Marca quitarLogo() {
         return servicio.quitarLogo(sesion.inmobiliariaId());
+    }
+
+    @PutMapping("/icono")
+    @Operation(summary = "Sube el ícono de la pestaña y de la pantalla de inicio (PNG, JPG o GIF, cuadrado). Solo ADMIN")
+    public ServicioMarca.Marca subirIcono(@RequestParam("archivo") MultipartFile archivo) throws IOException {
+        return servicio.guardarIcono(sesion.inmobiliariaId(), archivo.getBytes());
+    }
+
+    @DeleteMapping("/icono")
+    @Operation(summary = "Quita el ícono (solo ADMIN)")
+    public ServicioMarca.Marca quitarIcono() {
+        return servicio.quitarIcono(sesion.inmobiliariaId());
+    }
+
+    @GetMapping("/icono/{lado}")
+    @Operation(summary = "El ícono (192 o 512 píxeles) de la inmobiliaria del dominio, sin sesión")
+    public ResponseEntity<byte[]> icono(@PathVariable int lado, HttpServletRequest peticion) {
+        if (lado != ProcesadorIcono.LADOS[0] && lado != ProcesadorIcono.LADOS[1]) {
+            return ResponseEntity.notFound().build();
+        }
+        return servicio.iconoPublico(peticion.getServerName(), lado)
+                .map(png -> ResponseEntity.ok().contentType(MediaType.IMAGE_PNG)
+                        .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePublic())
+                        .header("X-Content-Type-Options", "nosniff").body(png))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping(value = "/manifest.webmanifest", produces = "application/manifest+json")
+    @Operation(summary = "El manifiesto para agregar Predia (con la marca de la inmobiliaria) a la pantalla de inicio")
+    public ResponseEntity<Map<String, Object>> manifiesto(HttpServletRequest peticion) {
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic())
+                .body(servicio.manifiesto(peticion.getServerName()));
     }
 }

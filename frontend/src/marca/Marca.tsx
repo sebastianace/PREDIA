@@ -38,6 +38,52 @@ function aplicarTema(marca: Marca | null) {
   const vars = variablesDeTema(marca)
   if (vars) Object.entries(vars).forEach(([k, v]) => raiz.style.setProperty(k, v))
   document.title = marca?.configurada && marca.nombreComercial ? marca.nombreComercial : 'Predia'
+  aplicarIdentidad(marca)
+}
+
+/** Las iniciales para el ícono de pestaña cuando la inmobiliaria no subió uno: hasta dos letras del nombre. */
+export function iniciales(nombre: string): string {
+  const palabras = nombre.trim().split(/\s+/).filter((p) => /\p{L}/u.test(p))
+  const letras = palabras.length >= 2 ? palabras[0][0] + palabras[1][0] : (palabras[0] ?? 'P').slice(0, 2)
+  return letras.toUpperCase()
+}
+
+/** Un ícono sencillo (cuadrado redondeado del color de la marca con sus iniciales) para la pestaña, sin subir nada. */
+export function iconoGenerado(nombre: string, color: string): string {
+  const texto = iniciales(nombre).replace(/[<>&"']/g, '')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${color}"/>`
+    + `<text x="32" y="43" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${texto}</text></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+function enlace(rel: string, atributos: Record<string, string> | null) {
+  document.head.querySelectorAll(`link[rel="${rel}"][data-marca]`).forEach((n) => n.remove())
+  if (!atributos) return
+  const l = document.createElement('link')
+  l.rel = rel
+  l.setAttribute('data-marca', '1')
+  Object.entries(atributos).forEach(([k, v]) => l.setAttribute(k, v))
+  document.head.appendChild(l)
+}
+
+/** La pestaña del navegador y la pantalla de inicio del celular: ícono propio si lo subió; si no, sus iniciales; sin marca, el de Predia. */
+function aplicarIdentidad(marca: Marca | null) {
+  const meta = document.head.querySelector('meta[name="theme-color"]')
+  if (!marca?.configurada || !marca.paleta) {
+    enlace('icon', null)
+    enlace('apple-touch-icon', null)
+    meta?.setAttribute('content', '#0b2545')
+    return
+  }
+  meta?.setAttribute('content', marca.paleta.oscuro)
+  if (marca.iconoVersion) {
+    const v = encodeURIComponent(marca.iconoVersion)
+    enlace('icon', { type: 'image/png', sizes: '192x192', href: `/api/marca/icono/192?v=${v}` })
+    enlace('apple-touch-icon', { href: `/api/marca/icono/192?v=${v}` })
+  } else {
+    enlace('icon', { type: 'image/svg+xml', href: iconoGenerado(marca.nombreComercial ?? 'Predia', marca.paleta.accion) })
+    enlace('apple-touch-icon', null)
+  }
 }
 
 interface ValorMarca {

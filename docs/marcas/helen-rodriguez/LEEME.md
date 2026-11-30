@@ -24,7 +24,7 @@ Los datos salen de su tarjeta de presentación. Para ponerlos en Predia: entra c
 |---|---|
 | `logo-propuesta.png` | **El logo para subir a Predia.** Una propuesta dibujada para Helen: una casa con una «H» adentro (conserva la casa con ventana de su tarjeta y suma su inicial) y su nombre en letra con serifa. PNG de 2.320 px de ancho con fondo transparente. |
 | `logo-propuesta.svg` | El mismo logo como dibujo vectorial, para editarlo (colores, tamaños). Usa la letra Caladea; el PNG ya la lleva incorporada. |
-| `icono-propuesta.png` / `.svg` | Solo la casa, en un cuadrado azul con esquinas redondeadas (512 px). Sirve de ícono de la pestaña del navegador y de la aplicación en el celular (Predia todavía no lo usa solo). |
+| `icono-propuesta.png` / `.svg` | Solo la casa, en un cuadrado azul con esquinas redondeadas (512 px). Sirve de ícono de la pestaña del navegador y de la aplicación en el celular (súbelo en **Marca → Ícono**). |
 | `logo-tarjeta.png` | El logo **recortado de la foto de su tarjeta**, el que ella usa hoy. Tiene la resolución de esa imagen (430 px), así que se ve algo borroso en el texto pequeño. |
 
 ## Colores del logo

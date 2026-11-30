@@ -55,7 +55,7 @@ public final class ProcesadorLogo {
         return new Logo(png, ajustada.getWidth(), ajustada.getHeight(), transparente, huella(png));
     }
 
-    private static BufferedImage leer(byte[] bytes) {
+    static BufferedImage leer(byte[] bytes) {
         try (ImageInputStream flujo = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             Iterator<ImageReader> lectores = ImageIO.getImageReaders(flujo);
             if (!lectores.hasNext()) {
@@ -83,11 +83,11 @@ public final class ProcesadorLogo {
         }
     }
 
-    private static ReglaNegocioException invalido() {
+    static ReglaNegocioException invalido() {
         return new ReglaNegocioException("No se pudo leer el logo. Sube un PNG (mejor con fondo transparente), JPG o GIF.");
     }
 
-    private static BufferedImage aArgb(BufferedImage origen) {
+    static BufferedImage aArgb(BufferedImage origen) {
         BufferedImage destino = new BufferedImage(origen.getWidth(), origen.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = destino.createGraphics();
         g.drawImage(origen, 0, 0, null);
@@ -125,6 +125,17 @@ public final class ProcesadorLogo {
         return img.getSubimage(minX, minY, maxX - minX + 1, maxY - minY + 1);
     }
 
+    /** El mismo logo en blanco puro (conserva la transparencia): es como se ve sobre una franja de color, también en el correo. */
+    public static byte[] enBlanco(byte[] png) {
+        BufferedImage img = aArgb(leer(png));
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                img.setRGB(x, y, (img.getRGB(x, y) & 0xFF000000) | 0x00FFFFFF);
+            }
+        }
+        return codificar(img);
+    }
+
     static BufferedImage reducir(BufferedImage img) {
         double factor = Math.min(1.0, Math.min((double) ANCHO_MAXIMO / img.getWidth(), (double) ALTO_MAXIMO / img.getHeight()));
         if (factor >= 1.0) {
@@ -146,7 +157,7 @@ public final class ProcesadorLogo {
         return destino;
     }
 
-    private static byte[] codificar(BufferedImage img) {
+    static byte[] codificar(BufferedImage img) {
         try (ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
             ImageIO.write(img, "png", salida);
             return salida.toByteArray();
@@ -155,7 +166,7 @@ public final class ProcesadorLogo {
         }
     }
 
-    private static String huella(byte[] bytes) {
+    static String huella(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)).substring(0, 16);
         } catch (NoSuchAlgorithmException e) {

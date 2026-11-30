@@ -894,6 +894,8 @@ export interface Marca {
   /** Con fondo transparente se puede mostrar en blanco sobre una franja de color. */
   logoTransparente: boolean
   logoVersion: string | null
+  /** Versión del ícono de la pestaña y de la pantalla de inicio; null si no subió uno. */
+  iconoVersion: string | null
 }
 
 // ---------- Ajustes de la inmobiliaria ----------

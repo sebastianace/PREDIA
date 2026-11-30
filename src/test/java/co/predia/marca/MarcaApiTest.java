@@ -189,4 +189,43 @@ class MarcaApiTest extends PruebaIntegracion {
         assertThat(servicio.firmaCorreo(inmobiliaria.getId())).contains("Helen Rodríguez · Asesora Inmobiliaria")
                 .contains("WhatsApp 311 877 7719").contains("helenjohanna07@gmail.com");
     }
+
+    @Test
+    void elIconoYElManifiestoSonDeLaInmobiliariaDelDominio() throws Exception {
+        Inmobiliaria inmobiliaria = crearInmobiliaria("Inmobiliaria Marca Icono");
+        Usuario admin = crearUsuario(inmobiliaria, Rol.ADMIN);
+        Usuario asesor = crearUsuario(inmobiliaria, Rol.ASESOR);
+        String host = "icono-" + inmobiliaria.getId() + ".predia.test";
+        guardarHelen(admin, ",\"dominio\":\"" + host + "\"");
+        var archivo = new MockMultipartFile("archivo", "icono.png", "image/png", logoPng());
+
+        // Solo el administrador cambia el ícono.
+        mvc.perform(multipart("/api/marca/icono").file(archivo).with(r -> { r.setMethod("PUT"); return r; })
+                .header("Authorization", bearer(asesor))).andExpect(status().isForbidden());
+        // Sin ícono, el manifiesto sale con el nombre y los colores pero sin íconos, y la imagen no existe.
+        mvc.perform(get("/api/marca/manifest.webmanifest").with(r -> { r.setServerName(host); return r; }))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Helen Rodríguez"))
+                .andExpect(jsonPath("$.icons").doesNotExist());
+        mvc.perform(get("/api/marca/icono/192").with(r -> { r.setServerName(host); return r; }))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(multipart("/api/marca/icono").file(archivo).with(r -> { r.setMethod("PUT"); return r; })
+                .header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.iconoVersion").isNotEmpty());
+
+        // Público (sin sesión) y resuelto por el dominio.
+        mvc.perform(get("/api/marca/icono/192").with(r -> { r.setServerName(host); return r; }))
+                .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .content().contentType(MediaType.IMAGE_PNG));
+        mvc.perform(get("/api/marca/icono/512").with(r -> { r.setServerName(host); return r; })).andExpect(status().isOk());
+        mvc.perform(get("/api/marca/icono/300").with(r -> { r.setServerName(host); return r; })).andExpect(status().isNotFound());
+        mvc.perform(get("/api/marca/manifest.webmanifest").with(r -> { r.setServerName(host); return r; }))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.icons", hasSize(2)))
+                .andExpect(jsonPath("$.display").value("standalone")).andExpect(jsonPath("$.theme_color").isNotEmpty());
+
+        mvc.perform(delete("/api/marca/icono").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.iconoVersion").doesNotExist());
+        mvc.perform(get("/api/marca/icono/192").with(r -> { r.setServerName(host); return r; }))
+                .andExpect(status().isNotFound());
+    }
 }

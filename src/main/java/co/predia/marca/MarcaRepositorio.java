@@ -92,4 +92,31 @@ public class MarcaRepositorio {
     public void borrarLogo(Long inmobiliariaId) {
         jdbc.update("DELETE FROM logo_marca WHERE inmobiliaria_id = ?", inmobiliariaId);
     }
+
+    public record IconoFila(byte[] png192, byte[] png512, String version) {
+    }
+
+    public Optional<IconoFila> leerIcono(Long inmobiliariaId) {
+        return jdbc.query("SELECT png192, png512, version FROM icono_marca WHERE inmobiliaria_id = ?",
+                (rs, n) -> new IconoFila(rs.getBytes("png192"), rs.getBytes("png512"), rs.getString("version")),
+                inmobiliariaId).stream().findFirst();
+    }
+
+    /** Solo la versión: para saber si hay ícono sin cargar sus bytes. */
+    public Optional<String> versionIcono(Long inmobiliariaId) {
+        return jdbc.queryForList("SELECT version FROM icono_marca WHERE inmobiliaria_id = ?", String.class, inmobiliariaId)
+                .stream().findFirst();
+    }
+
+    public void guardarIcono(Long inmobiliariaId, ProcesadorIcono.Icono icono) {
+        jdbc.update("""
+                INSERT INTO icono_marca (inmobiliaria_id, png192, png512, version) VALUES (?, ?, ?, ?)
+                ON CONFLICT (inmobiliaria_id) DO UPDATE SET png192 = EXCLUDED.png192, png512 = EXCLUDED.png512,
+                    version = EXCLUDED.version, actualizado_en = now()
+                """, inmobiliariaId, icono.png192(), icono.png512(), icono.version());
+    }
+
+    public void borrarIcono(Long inmobiliariaId) {
+        jdbc.update("DELETE FROM icono_marca WHERE inmobiliaria_id = ?", inmobiliariaId);
+    }
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, ErrorApi } from '../api/cliente'
 import type { Marca, PaletaMarca, TipoLetra } from '../api/tipos'
 import { Aviso, Campo, claseBotonPrimario, claseBotonSecundario, claseInput } from '../componentes/Formulario'
-import { useMarca, variablesDeTema } from '../marca/Marca'
+import { iconoGenerado, useMarca, variablesDeTema } from '../marca/Marca'
 
 const LETRAS: { valor: TipoLetra; texto: string; ayuda: string }[] = [
   { valor: 'MODERNA', texto: 'Moderna', ayuda: 'La de Predia: clara y fácil de leer en pantalla.' },
@@ -62,6 +62,7 @@ export function MarcaConfig() {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const entradaLogo = useRef<HTMLInputElement>(null)
+  const entradaIcono = useRef<HTMLInputElement>(null)
 
   // Los datos se cargan una vez, cuando llega la marca; después manda lo que el administrador escribe.
   const cargado = useRef(false)
@@ -123,6 +124,26 @@ export function MarcaConfig() {
     }
   }
 
+  const subirIcono = async (archivo: File) => {
+    setError(null); setAviso(null)
+    try {
+      const datos = new FormData()
+      datos.append('archivo', archivo)
+      await api<Marca>('/marca/icono', { method: 'PUT', body: datos })
+      await recargar()
+      setAviso('Ícono guardado. Si no lo ves en la pestaña, recarga la página.')
+    } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo subir el ícono.')
+    } finally { if (entradaIcono.current) entradaIcono.current.value = '' }
+  }
+
+  const quitarIcono = async () => {
+    setError(null)
+    try { await api<Marca>('/marca/icono', { method: 'DELETE' }); await recargar() } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo quitar el ícono.')
+    }
+  }
+
   const campo = (etiqueta: string, valor: string, set: (v: string) => void, props: { ayuda?: string; placeholder?: string; type?: string } = {}) => (
     <Campo etiqueta={etiqueta} ayuda={props.ayuda}>
       {(id) => <input id={id} type={props.type ?? 'text'} value={valor} placeholder={props.placeholder} onChange={(e) => set(e.target.value)} className={claseInput} />}
@@ -163,6 +184,22 @@ export function MarcaConfig() {
             {marca?.logo && !marca.logoTransparente && (
               <p className="mt-1.5 text-xs text-ambar">Este logo tiene fondo propio, así que se muestra dentro de una tarjeta blanca. Con fondo transparente se integra mejor.</p>
             )}
+          </div>
+
+          <div>
+            <div className="mb-1.5 text-sm font-medium text-tinta">Ícono</div>
+            <div className="flex flex-wrap items-center gap-3 rounded-control border border-dashed border-linea bg-papel/60 p-3">
+              <img src={marca?.iconoVersion ? `/api/marca/icono/192?v=${encodeURIComponent(marca.iconoVersion)}` : iconoGenerado(nombre || 'Predia', paleta?.paleta.accion ?? '#0b2545')}
+                alt="Ícono actual" className="h-11 w-11 rounded-lg border border-linea bg-white" />
+              <input ref={entradaIcono} id="icono-marca" type="file" accept="image/png,image/jpeg,image/gif" className="sr-only" disabled={!configurada}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void subirIcono(f) }} />
+              <label htmlFor="icono-marca" className={`${claseBotonSecundario} ${configurada ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}>{marca?.iconoVersion ? 'Cambiar ícono' : 'Subir ícono'}</label>
+              {marca?.iconoVersion && <button type="button" onClick={() => void quitarIcono()} className="text-sm text-niebla hover:text-sello">Quitar</button>}
+            </div>
+            <p className="mt-1.5 text-xs text-niebla">
+              {configurada ? 'Una imagen cuadrada (mínimo 192 × 192 px, PNG, JPG o GIF) para la pestaña del navegador y la pantalla de inicio del celular. Sin ícono se usan las iniciales del nombre.'
+                : 'Guarda primero el nombre y el color; después podrás subir el ícono.'}
+            </p>
           </div>
 
           <div>

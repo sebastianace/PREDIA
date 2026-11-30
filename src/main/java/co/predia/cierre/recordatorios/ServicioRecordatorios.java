@@ -20,8 +20,6 @@ import co.predia.inventario.Inmueble;
 import co.predia.inventario.InmuebleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -50,8 +48,7 @@ public class ServicioRecordatorios {
     private final CatalogoService catalogoService;
     private final ServicioEstadoDocumental estadoDocumental;
     private final RedactorRecordatorio redactor;
-    private final JavaMailSender correo;
-    private final co.predia.marca.ServicioMarca marcas;
+    private final co.predia.marca.EnviadorCorreo enviador;
     private final Clock reloj;
 
     public ServicioRecordatorios(RecordatorioRepository recordatorios, NegocioRepository negocios,
@@ -59,7 +56,7 @@ public class ServicioRecordatorios {
                                  InmobiliariaRepository inmobiliarias, UsuarioRepository usuarios,
                                  ParametrosInmobiliariaRepository parametros, CatalogoService catalogoService,
                                  ServicioEstadoDocumental estadoDocumental, RedactorRecordatorio redactor,
-                                 JavaMailSender correo, co.predia.marca.ServicioMarca marcas, Clock reloj) {
+                                 co.predia.marca.EnviadorCorreo enviador, Clock reloj) {
         this.recordatorios = recordatorios;
         this.negocios = negocios;
         this.propietarios = propietarios;
@@ -70,8 +67,7 @@ public class ServicioRecordatorios {
         this.catalogoService = catalogoService;
         this.estadoDocumental = estadoDocumental;
         this.redactor = redactor;
-        this.correo = correo;
-        this.marcas = marcas;
+        this.enviador = enviador;
         this.reloj = reloj;
     }
 
@@ -138,7 +134,7 @@ public class ServicioRecordatorios {
         r = recordatorios.save(r);
 
         try {
-            correo.send(mensaje(usuario, negocio, propietario, r));
+            enviador.enviar(negocio.getInmobiliariaId(), mensaje(usuario, negocio, propietario, r));
             r.marcarEnviado();
         } catch (Exception e) {
             // No se registra el correo del destinatario: es un dato personal.
@@ -219,16 +215,13 @@ public class ServicioRecordatorios {
         return new ContextoValidacion(pedidos, noPedidos);
     }
 
-    private SimpleMailMessage mensaje(UsuarioActual asesor, Negocio negocio, Propietario propietario, Recordatorio r) {
+    private co.predia.marca.EnviadorCorreo.Mensaje mensaje(UsuarioActual asesor, Negocio negocio, Propietario propietario,
+                                                           Recordatorio r) {
         ParametrosInmobiliaria params = parametros.findById(negocio.getInmobiliariaId())
                 .orElseGet(() -> new ParametrosInmobiliaria(negocio.getInmobiliariaId()));
-        SimpleMailMessage m = new SimpleMailMessage();
-        m.setFrom(params.getEmailRemitente() != null ? params.getEmailRemitente() : REMITENTE_POR_DEFECTO);
-        m.setReplyTo(asesor.email());
-        m.setTo(propietario.getEmail());
-        m.setSubject(r.getAsunto());
-        // La firma de la inmobiliaria (nombre y contacto) se agrega al enviar; no forma parte del texto que revisa el asesor.
-        m.setText(r.cuerpoVigente() + marcas.firmaCorreo(negocio.getInmobiliariaId()));
-        return m;
+        String de = params.getEmailRemitente() != null ? params.getEmailRemitente() : REMITENTE_POR_DEFECTO;
+        // La firma y el logo de la inmobiliaria los agrega EnviadorCorreo; no forman parte del texto que revisa el asesor.
+        return new co.predia.marca.EnviadorCorreo.Mensaje(de, asesor.email(), propietario.getEmail(), r.getAsunto(),
+                r.cuerpoVigente());
     }
 }

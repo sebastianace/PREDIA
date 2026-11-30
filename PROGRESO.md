@@ -1,5 +1,17 @@
 # Progreso de Predia
 
+## Logo en el correo · Ícono propio ✅ (30/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Los correos y la pestaña del navegador / pantalla de inicio del celular ahora llevan la identidad de cada inmobiliaria.
+
+- **Un solo punto de salida** (`EnviadorCorreo`): recordatorios, invitaciones y el correo de prueba pasan por él. **Sin marca:** texto plano, como siempre. **Con marca, sin logo:** texto plano con la firma. **Con logo:** correo HTML con el logo incrustado arriba (`cid:logo`, no un enlace externo, así se ve sin «cargar imágenes»), el texto, y los datos de contacto al pie, más la versión en texto para lectores sin HTML. Un logo transparente se pasa a blanco (conservando la transparencia) sobre una franja del color de la marca; uno con fondo propio va sobre franja blanca.
+- **Seguro por construcción** (`CorreoHtml`): todo lo escrito se escapa (nadie mete HTML por el cuerpo) y solo las direcciones `http(s)` se vuelven enlaces (los enlaces de invitación siguen completos, sin el punto final).
+- **Ícono** (V17 `icono_marca`, aparte como el logo): `ProcesadorIcono` acepta PNG/JPG/GIF (nunca SVG), lo centra en un cuadrado **sin deformar ni recortar** y guarda dos tamaños (192 y 512). `PUT/DELETE /api/marca/icono` (solo ADMIN); `GET /api/marca/icono/{192|512}` y `GET /api/marca/manifest.webmanifest` son **públicos** y se resuelven por la dirección con que se entró (o la única inmobiliaria instalada).
+- **Interfaz:** `<link rel="icon">` con el ícono subido; sin ícono, uno generado con las iniciales del nombre en el color de la marca; sin marca, el de Predia. `theme-color` toma el color oscuro de la marca (barra del celular). Sección **Ícono** en el menú Marca. El manifiesto permite «Agregar a la pantalla de inicio» con el nombre, los colores y el ícono de la inmobiliaria. **No es una app instalable** (no hay service worker): es un acceso directo con identidad propia.
+- **Pruebas:** nuevas y pasando — `CorreoConLogoTest` (6: sin marca, solo firma, MIME real con logo incrustado y texto alterno, escape de HTML y enlaces, logo a blanco) y `ProcesadorIconoTest` (3). Suite: 272 pruebas, 0 fallas, 40 errores de entorno (las mismas de integración que necesitan Docker/Tesseract). `MarcaApiTest.elIconoYElManifiesto…` está escrita pero **no se pudo ejecutar** (sin Docker). **Verificado:** migraciones V1–V17 aplicadas en un Postgres real (esto valida también V16) y en un navegador la pestaña (ícono generado, ícono subido, `theme-color`, título, enlace al manifiesto).
+- **Para Helen:** en **Marca → Ícono** sube `docs/marcas/helen-rodriguez/icono-propuesta.png`.
+- **No verificado:** cómo se ve el correo en Gmail/Outlook de verdad (se probó la estructura MIME, no el cliente de correo): envíate uno desde **Usuarios → correo de prueba** una vez configurado el SMTP y míralo en el celular.
+
 ## Cada asesor, sus clientes · Ajustes ✅ (30/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Una inmobiliaria con varios asesores quiere que cada uno vea solo los suyos; tus padres, que trabajan en equipo, no. Por eso es **una opción de la inmobiliaria**, apagada por defecto (nada cambia para quien ya usa Predia). Boceto aprobado antes de programar.
@@ -11,7 +23,7 @@
 - **Ajustes** (menú, solo ADMIN): la opción de equipo, días sin contacto y con oferta (`ReglasSeguimiento` los recibe como parámetro), % de cuota máxima e inicial (también VIS), plazo, aviso de vencimientos y correo remitente. Lo que la pantalla no edita se conserva.
 - **Interfaz:** asesor en cada tarjeta de cliente, filtros por asesor (con «Sin asesor») en Clientes y en Seguimiento para el administrador, y «Asesor responsable» con cambio de asesor en la ficha. El menú lateral ahora se desplaza si no cabe.
 - **Pruebas:** 9 unitarias nuevas que pasan (`AccesoClientesTest` 7 y `ReglaDeAccesoAClientesTest` 2); las de reglas de seguimiento ya existentes siguen pasando con los días con oferta configurables. `ClientesPorAsesorApiTest` (8: cada camino con un asesor restringido, el asistente, los negocios, reasignar, desactivar, cliente nuevo y ajustes) **está escrita pero no se pudo ejecutar** (sin Docker). **Verificado:** la interfaz en un navegador (Ajustes, Clientes con filtro por asesor y la ficha).
-- **Pendiente:** logo en el correo e ícono propio de la pestaña y del celular.
+- ~~Pendiente: logo en el correo e ícono propio~~ → hecho (sección de arriba).
 
 ## Marca por inmobiliaria ✅ (30/11/2026)
 
@@ -22,7 +34,7 @@
 - **Logo** (`ProcesadorLogo`): PNG, JPG o GIF (**no SVG**, que puede llevar código); se recorta al contenido, se reduce a 800×300 y se vuelve a codificar como PNG (se descarta cualquier dato extra). Si es transparente se muestra en blanco sobre franjas de color; si tiene fondo propio va en una tarjeta blanca.
 - **API:** `GET /api/marca` (cualquier usuario: los portales la muestran), `GET /api/marca/publica` (sin sesión: por dirección propia o, si hay una sola inmobiliaria, la suya), `PUT /api/marca`, `PUT/DELETE /api/marca/logo` y `GET /api/marca/paleta` (solo ADMIN).
 - **Interfaz:** el tema se aplica con las variables de color de siempre (todo lo que usaba `bg-prusia`, `text-cobalto`… cambia solo), más la letra (moderna, clásica o redondeada con fuentes del sistema), el título de la pestaña, el menú, el ingreso, la activación, los portales y la **hoja impresa del estudio de reducción** (franja con el logo y datos de contacto al pie, sin mención a Predia). Pantalla **Marca** con paleta, vista previa y logo.
-- **Correos:** los recordatorios llevan al final la firma de la inmobiliaria (nombre, WhatsApp, correo, sitio web si hay). Son de texto: **el logo no va en el correo** todavía.
+- **Correos:** los recordatorios llevan al final la firma de la inmobiliaria (nombre, WhatsApp, correo, sitio web si hay). Con logo, el correo sale en HTML con el logo (ver la sección «Logo en el correo · Ícono propio»).
 - **Helen Rodríguez:** `docs/marcas/helen-rodriguez/` con los datos para escribirlos y **una propuesta de logo dibujada** (casa con una «H», en su azul, PNG transparente de 2.320 px, SVG editable y un ícono cuadrado), además del logo recortado de su tarjeta. Es una propuesta de partida, no su logo oficial.
 - **Pruebas:** 20 unitarias nuevas que pasan (paleta con barrido de colores, procesador de logo, validación y firma). `MarcaApiTest` (10: permisos, aislamiento entre inmobiliarias, logo, SVG rechazado, dirección propia única, vista previa y firma) **está escrita pero no se pudo ejecutar** (sin Docker). **Verificado:** la migración V15 en un PostgreSQL 16 real y la interfaz en un navegador (ingreso, menú, configuración y hoja impresa), donde se encontró y corrigió un logo que se estiraba en el ingreso.
 - **Pendiente:** ícono propio de la pestaña y del celular, logo en el correo (HTML), y que cada asesor vea solo sus clientes en Seguimiento.

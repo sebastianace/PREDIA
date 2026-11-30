@@ -32,7 +32,7 @@ Usen Predia **en su trabajo real** durante una semana, sin explicaciones extra. 
 
 ## D. Lo que todavía no existe (decídelo con el primer cliente grande)
 
-- ~~Marca propia por inmobiliaria~~ **Ya existe** (menú **Marca**): nombre, logo, color, letra y datos de contacto por inmobiliaria. Pendiente para más adelante: que el correo lleve el logo (hoy lleva el nombre y el contacto como texto) y un ícono propio para la pestaña y el celular.
+- ~~Marca propia por inmobiliaria~~ **Ya existe** (menú **Marca**): nombre, logo, color, letra y datos de contacto por inmobiliaria. El correo lleva el logo y la pestaña/celular el ícono propio (sube el ícono en **Marca → Ícono**).
 - **Pasarela de pagos y facturación** dentro de Predia.
 - **Publicar en Finca Raíz o Metrocuadrado**, y WhatsApp por API oficial (hoy es por enlace: el asesor toca «Enviar»).
 - **App móvil instalable** (PWA) y **firma electrónica** de documentos.

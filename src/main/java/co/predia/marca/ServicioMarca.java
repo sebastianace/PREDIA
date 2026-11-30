@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -42,7 +44,7 @@ public class ServicioMarca {
                         TipoLetra tipoLetra, String whatsapp, String numeroWhatsapp, String instagram, String tiktok,
                         String facebook, String correo, String sitioWeb, List<String> servicios, String dominio,
                         PaletaMarca.Paleta paleta, List<String> avisos, String logo, boolean logoTransparente,
-                        String logoVersion) {
+                        String logoVersion, String iconoVersion) {
     }
 
     public Marca obtener(Long inmobiliariaId) {
@@ -50,20 +52,21 @@ public class ServicioMarca {
         if (fila.isEmpty()) {
             String nombre = inmobiliarias.findById(inmobiliariaId).map(i -> i.getNombre()).orElse(null);
             return new Marca(false, nombre, null, null, TipoLetra.MODERNA, null, null, null, null, null, null, null,
-                    List.of(), null, null, List.of(), null, false, null);
+                    List.of(), null, null, List.of(), null, false, null, null);
         }
         return aMarca(fila.get());
     }
 
     /** La marca que se muestra antes de iniciar sesión: la del dominio con que se entró o, si la instalación tiene una sola inmobiliaria, la suya. */
     public Marca publica(String host) {
+        return filaPublica(host).map(this::aMarca).orElseGet(() -> new Marca(false, null, null, null, TipoLetra.MODERNA, null, null,
+                null, null, null, null, null, List.of(), null, null, List.of(), null, false, null, null));
+    }
+
+    private Optional<MarcaRepositorio.Fila> filaPublica(String host) {
         Optional<MarcaRepositorio.Fila> fila = host == null || host.isBlank() ? Optional.empty()
                 : repositorio.porDominio(host.toLowerCase(Locale.ROOT));
-        if (fila.isEmpty()) {
-            fila = repositorio.deLaUnicaInmobiliaria();
-        }
-        return fila.map(this::aMarca).orElseGet(() -> new Marca(false, null, null, null, TipoLetra.MODERNA, null, null,
-                null, null, null, null, null, List.of(), null, null, List.of(), null, false, null));
+        return fila.isPresent() ? fila : repositorio.deLaUnicaInmobiliaria();
     }
 
     public Marca guardar(Long inmobiliariaId, SolicitudMarca solicitud) {
@@ -89,6 +92,73 @@ public class ServicioMarca {
     public Marca quitarLogo(Long inmobiliariaId) {
         repositorio.borrarLogo(inmobiliariaId);
         return obtener(inmobiliariaId);
+    }
+
+    public Marca guardarIcono(Long inmobiliariaId, byte[] archivo) {
+        if (repositorio.leer(inmobiliariaId).isEmpty()) {
+            throw new ReglaNegocioException("Primero guarda el nombre y el color de la marca; después sube el ícono.");
+        }
+        repositorio.guardarIcono(inmobiliariaId, ProcesadorIcono.procesar(archivo));
+        return obtener(inmobiliariaId);
+    }
+
+    public Marca quitarIcono(Long inmobiliariaId) {
+        repositorio.borrarIcono(inmobiliariaId);
+        return obtener(inmobiliariaId);
+    }
+
+    /** El ícono (192 o 512 píxeles) de la inmobiliaria que corresponde al dominio con que se entró; vacío si no tiene. */
+    public Optional<byte[]> iconoPublico(String host, int lado) {
+        return filaPublica(host).flatMap(f -> repositorio.leerIcono(f.inmobiliariaId()))
+                .map(i -> lado == ProcesadorIcono.LADOS[0] ? i.png192() : i.png512());
+    }
+
+    /**
+     * El manifiesto que permite «Agregar a la pantalla de inicio» con el nombre, los colores y el ícono de la inmobiliaria.
+     * Sin marca devuelve el de Predia. No instala una app aparte: solo le da identidad al acceso directo.
+     */
+    public Map<String, Object> manifiesto(String host) {
+        Optional<MarcaRepositorio.Fila> fila = filaPublica(host);
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (fila.isEmpty()) {
+            m.put("name", "Predia");
+            m.put("short_name", "Predia");
+            m.put("theme_color", "#0b2545");
+            m.put("background_color", "#ffffff");
+        } else {
+            MarcaRepositorio.Fila f = fila.get();
+            var paleta = PaletaMarca.derivar(f.colorPrincipal()).paleta();
+            m.put("name", f.nombreComercial());
+            m.put("short_name", f.nombreComercial().length() <= 12 ? f.nombreComercial()
+                    : f.nombreComercial().substring(0, 12).strip());
+            m.put("theme_color", paleta.oscuro());
+            m.put("background_color", paleta.papel());
+            repositorio.versionIcono(f.inmobiliariaId()).ifPresent(v -> m.put("icons", List.of(
+                    Map.of("src", "/api/marca/icono/192?v=" + v, "sizes", "192x192", "type", "image/png", "purpose", "any"),
+                    Map.of("src", "/api/marca/icono/512?v=" + v, "sizes", "512x512", "type", "image/png", "purpose", "any"))));
+        }
+        m.put("start_url", "/");
+        m.put("scope", "/");
+        m.put("display", "standalone");
+        m.put("lang", "es-CO");
+        return m;
+    }
+
+    /** Lo necesario para armar un correo con la identidad de la inmobiliaria; vacío si no tiene marca. */
+    public Optional<IdentidadCorreo> identidadCorreo(Long inmobiliariaId) {
+        return repositorio.leer(inmobiliariaId).map(f -> {
+            var paleta = PaletaMarca.derivar(f.colorPrincipal()).paleta();
+            var logo = repositorio.leerLogo(inmobiliariaId);
+            byte[] imagen = logo.map(l -> l.transparente() ? ProcesadorLogo.enBlanco(l.imagen()) : l.imagen()).orElse(null);
+            return new IdentidadCorreo(f.nombreComercial(), f.subtitulo(), paleta.oscuro(), paleta.accion(), f.whatsapp(),
+                    f.correo(), f.sitioWeb(), f.instagram(), imagen, logo.map(MarcaRepositorio.LogoFila::transparente).orElse(false),
+                    firma(f));
+        });
+    }
+
+    public record IdentidadCorreo(String nombre, String subtitulo, String colorOscuro, String colorAccion, String whatsapp,
+                                  String correo, String sitioWeb, String instagram, byte[] logoPng, boolean logoEnBlanco,
+                                  String firmaTexto) {
     }
 
     /** La firma de texto de los correos que salen en nombre de la inmobiliaria; vacía si no tiene marca. */
@@ -187,6 +257,7 @@ public class ServicioMarca {
                 EnlaceWhatsapp.normalizar(f.whatsapp()), f.instagram(), f.tiktok(), f.facebook(), f.correo(),
                 f.sitioWeb(), servicios, f.dominio(), paleta.paleta(), paleta.avisos(),
                 logo.map(l -> "data:image/png;base64," + Base64.getEncoder().encodeToString(l.imagen())).orElse(null),
-                logo.map(MarcaRepositorio.LogoFila::transparente).orElse(false), logo.map(MarcaRepositorio.LogoFila::version).orElse(null));
+                logo.map(MarcaRepositorio.LogoFila::transparente).orElse(false), logo.map(MarcaRepositorio.LogoFila::version).orElse(null),
+                repositorio.versionIcono(f.inmobiliariaId()).orElse(null));
     }
 }

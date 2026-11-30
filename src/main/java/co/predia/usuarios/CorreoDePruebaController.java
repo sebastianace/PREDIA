@@ -7,8 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import co.predia.marca.EnviadorCorreo;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,12 +23,12 @@ public class CorreoDePruebaController {
 
     private static final Logger log = LoggerFactory.getLogger(CorreoDePruebaController.class);
 
-    private final JavaMailSender correo;
+    private final EnviadorCorreo enviador;
     private final PropiedadesUsuarios propiedades;
     private final SesionActual sesion;
 
-    public CorreoDePruebaController(JavaMailSender correo, PropiedadesUsuarios propiedades, SesionActual sesion) {
-        this.correo = correo;
+    public CorreoDePruebaController(EnviadorCorreo enviador, PropiedadesUsuarios propiedades, SesionActual sesion) {
+        this.enviador = enviador;
         this.propiedades = propiedades;
         this.sesion = sesion;
     }
@@ -38,14 +37,11 @@ public class CorreoDePruebaController {
     @Operation(summary = "Envía un correo de prueba a la dirección del propio administrador")
     public Respuesta enviar() {
         UsuarioActual admin = sesion.usuario();
-        SimpleMailMessage m = new SimpleMailMessage();
-        m.setFrom(propiedades.remitente());
-        m.setTo(admin.email());
-        m.setSubject("Prueba de correo de Predia");
-        m.setText("Hola, " + admin.nombre() + ":\n\nSi lees este mensaje, el correo de Predia está bien configurado: las "
-                + "invitaciones y los recordatorios van a llegar.\n\nPredia");
+        EnviadorCorreo.Mensaje m = new EnviadorCorreo.Mensaje(propiedades.remitente(), null, admin.email(),
+                "Prueba de correo de Predia", "Hola, " + admin.nombre() + ":\n\nSi lees este mensaje, el correo de Predia está "
+                + "bien configurado: las invitaciones y los recordatorios van a llegar.\n\nPredia");
         try {
-            correo.send(m);
+            enviador.enviar(admin.inmobiliariaId(), m);
         } catch (Exception e) {
             // No se escribe el mensaje de la excepción: puede traer el servidor o el usuario de la cuenta de correo.
             log.warn("Falló el correo de prueba: {}", e.getClass().getSimpleName());
