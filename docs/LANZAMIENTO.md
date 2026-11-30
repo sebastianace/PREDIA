@@ -14,7 +14,7 @@ Lo que ya está hecho en el código y **lo que solo puedes hacer tú**, en el or
 | 6 | Probar **Usuarios → Enviar un correo de prueba**. | Tú | Debe llegarte. |
 | 7 | **Respaldos**: programar el de cada noche, sacar una copia fuera del servidor y **probar una restauración**. | Tú | `docs/DESPLIEGUE.md`, sección 5. |
 | 8 | **Monitoreo**: UptimeRobot sobre `/api/sistema/salud`. | Tú | Sección 6. |
-| 9 | Cargar los **datos reales** de tus padres: inventario (con **Importar desde Excel**), dueños, tasas de crédito vigentes (**Tasas**) y los parámetros de la inmobiliaria. Borrar cualquier dato de ejemplo. | Tú y tus padres | `docs/GUIA_ASESOR.md`. |
+| 9 | Configurar la **marca** de tus padres (menú **Marca**; los datos y el logo están en `docs/marcas/helen-rodriguez/`) y cargar sus **datos reales**: inventario (con **Importar desde Excel**), dueños, tasas de crédito vigentes (**Tasas**) y los parámetros de la inmobiliaria. Borrar cualquier dato de ejemplo. | Tú y tus padres | `docs/GUIA_ASESOR.md`. |
 
 ## B. La semana de prueba con tus padres
 
@@ -32,7 +32,7 @@ Usen Predia **en su trabajo real** durante una semana, sin explicaciones extra. 
 
 ## D. Lo que todavía no existe (decídelo con el primer cliente grande)
 
-- **Marca propia por inmobiliaria**: hoy la hoja impresa y las pantallas usan el nombre de la inmobiliaria, pero no su logo ni sus colores. Cuando una inmobiliaria grande lo pida, se hace configurable.
+- ~~Marca propia por inmobiliaria~~ **Ya existe** (menú **Marca**): nombre, logo, color, letra y datos de contacto por inmobiliaria. Pendiente para más adelante: que el correo lleve el logo (hoy lleva el nombre y el contacto como texto) y un ícono propio para la pestaña y el celular.
 - **Pasarela de pagos y facturación** dentro de Predia.
 - **Publicar en Finca Raíz o Metrocuadrado**, y WhatsApp por API oficial (hoy es por enlace: el asesor toca «Enviar»).
 - **App móvil instalable** (PWA) y **firma electrónica** de documentos.

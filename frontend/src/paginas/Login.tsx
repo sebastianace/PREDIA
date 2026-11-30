@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Terreno } from '../componentes/Terreno'
 import { useSesion } from '../sesion/Sesion'
+import { LogoMarca } from '../componentes/LogoMarca'
+import { useMarca } from '../marca/Marca'
 
 const campo =
   'w-full rounded-control border border-linea bg-white px-3.5 py-3 text-base text-tinta outline-none transition-colors placeholder:text-niebla focus:border-cobalto focus:ring-4 focus:ring-cobalto-suave'
 
 export function Login() {
   const { iniciar } = useSesion()
+  const { marca, configurada } = useMarca()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -30,11 +33,11 @@ export function Login() {
       <section className="relative isolate flex min-h-[19rem] flex-col justify-between overflow-hidden bg-prusia px-6 pb-8 pt-7 text-white md:min-h-0 md:px-14 md:py-12">
         <Terreno semilla={959} trazar className="absolute inset-0 -z-20 size-full text-trazo" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-prusia via-prusia/70 to-transparent" aria-hidden="true" />
-        <span className="ancha text-2xl font-bold tracking-tight">Predia</span>
+        <LogoMarca sobre="oscuro" altura={48} />
         <div>
           <div className="rotulo mb-4 flex items-center gap-3 text-sm text-trazo" aria-hidden="true">
             <span className="h-px w-10 bg-trazo" />
-            Bucaramanga · 959 m sobre el nivel del mar
+            {configurada ? (marca?.subtitulo ?? marca?.nombreComercial) : 'Bucaramanga · 959 m sobre el nivel del mar'}
           </div>
           <h2 className="ancha max-w-xl text-[30px] text-white font-semibold leading-[1.05] md:text-[52px]">
             Sabe qué le falta a cada negocio para firmar

@@ -64,6 +64,11 @@ public class ConfiguracionSeguridad {
                         .requestMatchers(HttpMethod.GET, "/api/auth/invitaciones/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/sistema/salud").permitAll()
                         .requestMatchers("/api/auth/yo").authenticated()
+                        // La marca: pública para el ingreso; la lee cualquier usuario (los portales la muestran); la cambia el ADMIN.
+                        .requestMatchers(HttpMethod.GET, "/api/marca/publica").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/marca").authenticated()
+                        .requestMatchers("/api/marca/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/marca").hasRole("ADMIN")
                         // El portal es solo del propietario, y el propietario solo tiene el portal.
                         .requestMatchers("/api/portal/**").hasRole("PROPIETARIO")
                         .requestMatchers("/api/comprador/**").hasRole("COMPRADOR")

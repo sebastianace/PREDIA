@@ -110,7 +110,7 @@ Las migraciones de la base de datos (Flyway) se aplican solas al arrancar. Si al
     --admin-nombre "Ana Gómez" --admin-email ana@loscobos.co
 ```
 
-Crea la inmobiliaria y a su administrador **sin contraseña** y escribe un enlace (72 horas) para que la cree; envíaselo. Cada inmobiliaria ve **solo** sus datos. Después, el administrador invita a su equipo desde **Usuarios** y carga su inventario con **Inventario → Importar desde Excel**.
+Crea la inmobiliaria y a su administrador **sin contraseña** y escribe un enlace (72 horas) para que la cree; envíaselo. Cada inmobiliaria ve **solo** sus datos. Después, el administrador configura **su marca** en el menú **Marca** (nombre, logo, color y datos de contacto: se ven en toda la aplicación, en la hoja impresa y en los portales de sus clientes), invita a su equipo desde **Usuarios** y carga su inventario con **Inventario → Importar desde Excel**. Con una sola inmobiliaria instalada, el ingreso ya muestra su marca; con varias, cada una necesita su propia dirección (campo «Dirección propia» de Marca) apuntando al servidor.
 
 ## Si algo falla
 

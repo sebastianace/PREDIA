@@ -851,3 +851,42 @@ export interface ReporteImportacion {
   creados: number
   filas: FilaImportacion[]
 }
+
+// ---------- Marca de la inmobiliaria ----------
+
+export type TipoLetra = 'MODERNA' | 'CLASICA' | 'REDONDEADA'
+
+export interface PaletaMarca {
+  marca: string
+  oscuro: string
+  accion: string
+  accionHondo: string
+  suave: string
+  papel: string
+  trazo: string
+}
+
+export interface Marca {
+  /** false: la inmobiliaria no ha configurado su marca y se conserva el diseño de Predia. */
+  configurada: boolean
+  nombreComercial: string | null
+  subtitulo: string | null
+  colorPrincipal: string | null
+  tipoLetra: TipoLetra
+  whatsapp: string | null
+  numeroWhatsapp: string | null
+  instagram: string | null
+  tiktok: string | null
+  facebook: string | null
+  correo: string | null
+  sitioWeb: string | null
+  servicios: string[]
+  dominio: string | null
+  paleta: PaletaMarca | null
+  avisos: string[]
+  /** El logo como «data:image/png;base64,…». */
+  logo: string | null
+  /** Con fondo transparente se puede mostrar en blanco sobre una franja de color. */
+  logoTransparente: boolean
+  logoVersion: string | null
+}

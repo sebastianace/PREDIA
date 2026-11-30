@@ -6,6 +6,7 @@ import type { Bandeja, ExtrasInventario, FirmasProximas } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
 import { AvisoIa } from './AvisoIa'
 import { Terreno } from './Terreno'
+import { LogoMarca } from './LogoMarca'
 import { Icono, type NombreIcono } from './Iconos'
 
 // En escritorio van todas en la barra lateral; en celular, las principales abajo y el resto en "Más".
@@ -24,6 +25,7 @@ const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: bool
   { ruta: '/requisitos', nombre: 'Requisitos', icono: 'requisitos', principal: false },
   { ruta: '/equipo', nombre: 'Equipo', icono: 'barras', principal: false, soloAdmin: true },
   { ruta: '/usuarios', nombre: 'Usuarios', icono: 'clientes', principal: false, soloAdmin: true },
+  { ruta: '/marca', nombre: 'Marca', icono: 'chispa', principal: false, soloAdmin: true },
   { ruta: '/perfil', nombre: 'Mi perfil', icono: 'usuario', principal: false },
 ]
 
@@ -54,7 +56,7 @@ export function Plantilla() {
       {/* Barra lateral en escritorio */}
       <aside className="sticky top-0 isolate hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-prusia text-white md:flex">
         <Terreno semilla={959} ancho={400} alto={900} niveles={12} className="absolute inset-0 -z-10 size-full text-trazo opacity-[0.22]" />
-        <div className="ancha px-7 pb-8 pt-8 text-2xl font-bold tracking-tight">Predia</div>
+        <div className="px-7 pb-8 pt-8"><LogoMarca sobre="oscuro" altura={44} /></div>
         <nav className="flex flex-1 flex-col gap-0.5 px-4" aria-label="Secciones">
           {secciones.map((s) => (
             <NavLink key={s.ruta} to={s.ruta} end={s.ruta === '/'}
@@ -92,7 +94,7 @@ export function Plantilla() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Encabezado en celular */}
         <header className="sticky top-0 z-20 flex items-center justify-between bg-prusia px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white md:hidden">
-          <span className="ancha text-xl font-bold tracking-tight">Predia</span>
+          <LogoMarca sobre="oscuro" altura={32} />
           <div className="relative">
             <button onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto} aria-label="Tu cuenta"
               className="rounded-full">

@@ -1,5 +1,19 @@
 # Progreso de Predia
 
+## Marca por inmobiliaria ✅ (30/11/2026)
+
+**Rama:** `feature/endurecimiento-seguridad-jv81xv`. Cada inmobiliaria ve Predia con su nombre, su logo y sus colores: una sola aplicación y la marca como configuración, no una copia del programa. Boceto aprobado antes de programar, con la marca de Helen Rodríguez (piloto: los padres de Sebastián). Ajustes pedidos: sin «con tecnología Predia» y sin sitio web (campo opcional, vacío para Helen).
+
+- **Datos** (V15): `marca_inmobiliaria` (nombre, subtítulo, color, letra, WhatsApp, redes, correo, sitio web opcional, hasta 4 líneas de servicios, dirección propia única) y `logo_marca` aparte, para que leer la marca no cargue bytes.
+- **Paleta calculada** (`PaletaMarca`, Java puro): se elige UN color y se derivan oscuro (menú), acción (botones), suave, papel y trazo, garantizando contraste WCAG (blanco sobre oscuro ≥ 6:1, sobre acción ≥ 5:1, acción sobre suave ≥ 4,5:1). El azul de Helen (`#237FC0`) con letra blanca da 4,3:1, así que menús y botones usan tonos más oscuros del mismo azul y el color exacto queda para el logo y las franjas. Avisa si el color es muy claro (logo blanco ilegible) o casi gris.
+- **Logo** (`ProcesadorLogo`): PNG, JPG o GIF (**no SVG**, que puede llevar código); se recorta al contenido, se reduce a 800×300 y se vuelve a codificar como PNG (se descarta cualquier dato extra). Si es transparente se muestra en blanco sobre franjas de color; si tiene fondo propio va en una tarjeta blanca.
+- **API:** `GET /api/marca` (cualquier usuario: los portales la muestran), `GET /api/marca/publica` (sin sesión: por dirección propia o, si hay una sola inmobiliaria, la suya), `PUT /api/marca`, `PUT/DELETE /api/marca/logo` y `GET /api/marca/paleta` (solo ADMIN).
+- **Interfaz:** el tema se aplica con las variables de color de siempre (todo lo que usaba `bg-prusia`, `text-cobalto`… cambia solo), más la letra (moderna, clásica o redondeada con fuentes del sistema), el título de la pestaña, el menú, el ingreso, la activación, los portales y la **hoja impresa del estudio de reducción** (franja con el logo y datos de contacto al pie, sin mención a Predia). Pantalla **Marca** con paleta, vista previa y logo.
+- **Correos:** los recordatorios llevan al final la firma de la inmobiliaria (nombre, WhatsApp, correo, sitio web si hay). Son de texto: **el logo no va en el correo** todavía.
+- **Helen Rodríguez:** `docs/marcas/helen-rodriguez/` (logo recortado de su tarjeta y los datos para escribirlos). El logo tiene la resolución de la foto de la tarjeta: conviene reemplazarlo por el original.
+- **Pruebas:** 20 unitarias nuevas que pasan (paleta con barrido de colores, procesador de logo, validación y firma). `MarcaApiTest` (10: permisos, aislamiento entre inmobiliarias, logo, SVG rechazado, dirección propia única, vista previa y firma) **está escrita pero no se pudo ejecutar** (sin Docker). **Verificado:** la migración V15 en un PostgreSQL 16 real y la interfaz en un navegador (ingreso, menú, configuración y hoja impresa), donde se encontró y corrigió un logo que se estiraba en el ingreso.
+- **Pendiente:** ícono propio de la pestaña y del celular, logo en el correo (HTML), y que cada asesor vea solo sus clientes en Seguimiento.
+
 ## Camino a producción y a los primeros clientes ✅ (29/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Cierra todo lo que se podía resolver desde el código de la lista de pendientes para llevar Predia a tus padres y, después, a otras inmobiliarias. Lo que solo puede hacer el dueño (comprar el servidor y el dominio, abrir la cuenta de correo, la clave de OpenAI, la revisión legal) está en [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md), en orden.

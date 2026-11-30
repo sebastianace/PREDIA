@@ -1,4 +1,5 @@
 import { Equipo } from './paginas/Equipo'
+import { MarcaConfig } from './paginas/MarcaConfig'
 import { Perfil } from './paginas/Perfil'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Plantilla } from './componentes/Plantilla'
@@ -28,6 +29,7 @@ import { ImportarInventario } from './paginas/ImportarInventario'
 import { Login } from './paginas/Login'
 import { Tasas } from './paginas/Tasas'
 import { ProveedorSesion, useSesion } from './sesion/Sesion'
+import { ProveedorMarca } from './marca/Marca'
 
 function Rutas() {
   const { usuario, cargando } = useSesion()
@@ -82,6 +84,7 @@ function Rutas() {
         <Route path="perfil" element={<Perfil />} />
         {usuario.rol === 'ADMIN' && <Route path="usuarios" element={<Usuarios />} />}
         {usuario.rol === 'ADMIN' && <Route path="equipo" element={<Equipo />} />}
+        {usuario.rol === 'ADMIN' && <Route path="marca" element={<MarcaConfig />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -91,9 +94,11 @@ function Rutas() {
 export default function App() {
   return (
     <ProveedorSesion>
-      <BrowserRouter>
-        <Rutas />
-      </BrowserRouter>
+      <ProveedorMarca>
+        <BrowserRouter>
+          <Rutas />
+        </BrowserRouter>
+      </ProveedorMarca>
     </ProveedorSesion>
   )
 }

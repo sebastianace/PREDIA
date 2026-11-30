@@ -6,6 +6,8 @@ import { FachadaEdificio } from '../componentes/FachadaEdificio'
 import { Icono } from '../componentes/Iconos'
 import { Terreno } from '../componentes/Terreno'
 import { useSesion } from '../sesion/Sesion'
+import { LogoMarca } from '../componentes/LogoMarca'
+import { useMarca } from '../marca/Marca'
 
 const MINIMO = 10
 const campo =
@@ -42,6 +44,7 @@ export function Activar() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
   const { entrarCon } = useSesion()
+  const { nombre: nombreMarca } = useMarca()
   const navegar = useNavigate()
   const [vista, setVista] = useState<VistaInvitacion | null>(null)
   const [invalido, setInvalido] = useState<string | null>(null)
@@ -86,7 +89,7 @@ export function Activar() {
       <section className="relative isolate flex min-h-[18rem] flex-col justify-between overflow-hidden bg-prusia px-6 pb-8 pt-7 text-white md:min-h-0 md:px-14 md:py-12">
         <Terreno semilla={1102} className="absolute inset-0 -z-20 size-full text-trazo opacity-25" />
         <FachadaEdificio className="absolute inset-x-6 bottom-24 top-16 -z-10 h-[calc(100%-10rem)] w-[calc(100%-3rem)] text-white md:inset-x-14 md:bottom-40 md:top-24 md:h-[calc(100%-16rem)] md:w-[calc(100%-7rem)]" />
-        <span className="ancha text-2xl font-bold tracking-tight">Predia</span>
+        <LogoMarca sobre="oscuro" altura={48} />
         {vista && (
           <div>
             {portal && (
@@ -120,7 +123,7 @@ export function Activar() {
                 <li className="h-px flex-1 bg-linea" aria-hidden="true" />
                 <li className="flex items-center gap-1.5">
                   <span className="flex size-5 items-center justify-center rounded-full border border-niebla/50 text-[11px]">2</span>
-                  {usted ? 'Entre a su portal' : 'Entra a Predia'}
+                  {usted ? 'Entre a su portal' : `Entra a ${nombreMarca}`}
                 </li>
               </ol>
 
@@ -131,7 +134,7 @@ export function Activar() {
               <p className="mt-2 text-niebla">
                 {vista.yaTieneCuenta ? `Para su cuenta de ${vista.inmobiliaria}.`
                   : usted ? 'Cree su contraseña para entrar a su portal. Después podrá entrar cuando quiera con su correo y esta contraseña.'
-                    : 'Crea tu contraseña para entrar a Predia.'}
+                    : `Crea tu contraseña para entrar a ${nombreMarca}.`}
               </p>
 
               {portal && !vista.yaTieneCuenta && (

@@ -51,6 +51,7 @@ public class ServicioRecordatorios {
     private final ServicioEstadoDocumental estadoDocumental;
     private final RedactorRecordatorio redactor;
     private final JavaMailSender correo;
+    private final co.predia.marca.ServicioMarca marcas;
     private final Clock reloj;
 
     public ServicioRecordatorios(RecordatorioRepository recordatorios, NegocioRepository negocios,
@@ -58,7 +59,7 @@ public class ServicioRecordatorios {
                                  InmobiliariaRepository inmobiliarias, UsuarioRepository usuarios,
                                  ParametrosInmobiliariaRepository parametros, CatalogoService catalogoService,
                                  ServicioEstadoDocumental estadoDocumental, RedactorRecordatorio redactor,
-                                 JavaMailSender correo, Clock reloj) {
+                                 JavaMailSender correo, co.predia.marca.ServicioMarca marcas, Clock reloj) {
         this.recordatorios = recordatorios;
         this.negocios = negocios;
         this.propietarios = propietarios;
@@ -70,6 +71,7 @@ public class ServicioRecordatorios {
         this.estadoDocumental = estadoDocumental;
         this.redactor = redactor;
         this.correo = correo;
+        this.marcas = marcas;
         this.reloj = reloj;
     }
 
@@ -225,7 +227,8 @@ public class ServicioRecordatorios {
         m.setReplyTo(asesor.email());
         m.setTo(propietario.getEmail());
         m.setSubject(r.getAsunto());
-        m.setText(r.cuerpoVigente());
+        // La firma de la inmobiliaria (nombre y contacto) se agrega al enviar; no forma parte del texto que revisa el asesor.
+        m.setText(r.cuerpoVigente() + marcas.firmaCorreo(negocio.getInmobiliariaId()));
         return m;
     }
 }
