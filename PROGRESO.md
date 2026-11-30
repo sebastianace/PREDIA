@@ -1,5 +1,9 @@
 # Progreso de Predia
 
+## Lista del día de instalación ✅ (30/11/2026)
+
+`docs/DIA_DE_INSTALACION.md`: lista de verificación para dejar a Helen trabajando. Aclara que Predia no se instala en el portátil (corre en el servidor; el portátil y los celulares lo abren con el navegador) y recorre portátil, primer ingreso, marca, ajustes, datos reales con una prueba completa (seguimiento, WhatsApp, hoja impresa, correo con logo visto en el celular), celulares, respaldo y qué explicarles. Es un documento, sin cambios de código.
+
 ## Logo en el correo · Ícono propio ✅ (30/11/2026)
 
 **Rama:** `feature/endurecimiento-seguridad-jv81xv`. Los correos y la pestaña del navegador / pantalla de inicio del celular ahora llevan la identidad de cada inmobiliaria.

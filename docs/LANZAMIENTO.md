@@ -14,7 +14,7 @@ Lo que ya está hecho en el código y **lo que solo puedes hacer tú**, en el or
 | 6 | Probar **Usuarios → Enviar un correo de prueba**. | Tú | Debe llegarte. |
 | 7 | **Respaldos**: programar el de cada noche, sacar una copia fuera del servidor y **probar una restauración**. | Tú | `docs/DESPLIEGUE.md`, sección 5. |
 | 8 | **Monitoreo**: UptimeRobot sobre `/api/sistema/salud`. | Tú | Sección 6. |
-| 9 | Configurar la **marca** de tus padres (menú **Marca**; los datos y el logo están en `docs/marcas/helen-rodriguez/`) y cargar sus **datos reales**: inventario (con **Importar desde Excel**), dueños, tasas de crédito vigentes (**Tasas**) y los parámetros de la inmobiliaria. Borrar cualquier dato de ejemplo. | Tú y tus padres | `docs/GUIA_ASESOR.md`. |
+| 9 | Configurar la **marca** de tus padres (menú **Marca**; los datos y el logo están en `docs/marcas/helen-rodriguez/`) y cargar sus **datos reales**: inventario (con **Importar desde Excel**), dueños, tasas de crédito vigentes (**Tasas**) y los parámetros de la inmobiliaria. Borrar cualquier dato de ejemplo. | Tú y tus padres | `docs/GUIA_ASESOR.md`. El paso a paso del día en su casa: `docs/DIA_DE_INSTALACION.md`. |
 
 ## B. La semana de prueba con tus padres
 
