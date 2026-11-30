@@ -32,4 +32,4 @@ CREATE INDEX ix_contacto_cliente ON contacto_cliente (cliente_id, creado_en DESC
 
 -- A partir de cuántos días sin contacto un cliente aparece en la bandeja (la inmobiliaria lo ajusta).
 ALTER TABLE parametros_inmobiliaria
-    ADD COLUMN dias_sin_contacto SMALLINT NOT NULL DEFAULT 3 CHECK (dias_sin_contacto BETWEEN 1 AND 30);
+    ADD COLUMN dias_sin_contacto INTEGER NOT NULL DEFAULT 3 CHECK (dias_sin_contacto BETWEEN 1 AND 30);

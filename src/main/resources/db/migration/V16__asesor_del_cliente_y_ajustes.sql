@@ -8,4 +8,4 @@ CREATE INDEX ix_cliente_asesor ON cliente (inmobiliaria_id, asesor_id);
 -- Ajustes de la inmobiliaria. Por defecto todo sigue como antes: todos ven todos los clientes.
 ALTER TABLE parametros_inmobiliaria
     ADD COLUMN clientes_por_asesor BOOLEAN  NOT NULL DEFAULT FALSE,
-    ADD COLUMN dias_con_oferta     SMALLINT NOT NULL DEFAULT 2 CHECK (dias_con_oferta BETWEEN 1 AND 30);
+    ADD COLUMN dias_con_oferta     INTEGER  NOT NULL DEFAULT 2 CHECK (dias_con_oferta BETWEEN 1 AND 30);

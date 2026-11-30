@@ -25,8 +25,11 @@ class AltaInmobiliariaApiTest extends PruebaIntegracion {
         var r = altas.crear("Inmobiliaria Nueva " + s, "NIT-" + s, "Floridablanca", "Ana Gómez", "ana-" + s + "@ejemplo.test");
 
         assertThat(r.enlaceActivacion()).contains("activar");
-        var admin = usuarios.findByEmailIgnoreCaseAndActivoTrue("ana-" + s + "@ejemplo.test").orElseThrow();
+        // Nace sin contraseña e inactivo: solo queda activo cuando usa su enlace.
+        var admin = usuarios.findByEmailIgnoreCase("ana-" + s + "@ejemplo.test").orElseThrow();
         assertThat(admin.getRol()).isEqualTo(Rol.ADMIN);
+        assertThat(admin.isActivo()).isFalse();
+        assertThat(usuarios.findByEmailIgnoreCaseAndActivoTrue("ana-" + s + "@ejemplo.test")).isEmpty();
         assertThat(admin.getInmobiliariaId()).isEqualTo(r.inmobiliariaId());
         assertThat(parametros.findById(r.inmobiliariaId())).isPresent();
         assertThat(inmobiliarias.findById(r.inmobiliariaId()).orElseThrow().getCiudad()).isEqualTo("Floridablanca");
@@ -50,7 +53,7 @@ class AltaInmobiliariaApiTest extends PruebaIntegracion {
         var b = altas.crear("Inmobiliaria B " + s, "B-" + s, null, "Beto", "b-" + s + "@ejemplo.test");
 
         assertThat(a.inmobiliariaId()).isNotEqualTo(b.inmobiliariaId());
-        assertThat(usuarios.findByEmailIgnoreCaseAndActivoTrue("a-" + s + "@ejemplo.test").orElseThrow().getInmobiliariaId())
+        assertThat(usuarios.findByEmailIgnoreCase("a-" + s + "@ejemplo.test").orElseThrow().getInmobiliariaId())
                 .isEqualTo(a.inmobiliariaId());
     }
 }

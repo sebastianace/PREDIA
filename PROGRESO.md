@@ -1,5 +1,15 @@
 # Progreso de Predia
 
+## Primera corrida real de la suite completa ✅ (30/11/2026)
+
+Corrida en el Mac de Sebastián (macOS, Java 21, Docker, PostgreSQL 16 real) sobre la rama del PR #28: **488 pruebas, 0 fallos, 0 errores**, con las **17 migraciones** validadas por Hibernate. Es la primera vez que las pruebas de integración de V12–V17 se ejecutan de verdad. Lo que encontró (y que la validación sin Docker no podía ver):
+
+- **Dos columnas con tipo distinto al de la entidad** (Hibernate corre con `ddl-auto: validate`): `dias_sin_contacto` (V12) y `dias_con_oferta` (V16) eran `SMALLINT` y la entidad usa `int`. Con eso **no arrancaba ningún contexto** (253 errores en cascada). Corregidas a `INTEGER` en las migraciones (aún no estaban fusionadas ni aplicadas en ninguna base).
+- **Dos pruebas mal escritas** (no eran fallos del programa): `AltaInmobiliariaApiTest` buscaba al administrador nuevo con el filtro «activo», pero nace inactivo hasta usar su enlace (ahora lo comprueba); `SeguimientoApiTest` esperaba el texto «Apto BUE-1» y el título real es «Apto de prueba BUE-1».
+- Antes, sobre `main`, `SwaggerApagadoTest` fallaba porque una ruta inexistente respondía 500: ya responde 404.
+
+Siguen sin verificarse: la construcción de las imágenes Docker, un correo con logo visto en Gmail y la hoja impresa con marca.
+
 ## Predia en casa (sin gastar) ✅ (30/11/2026)
 
 **Para qué:** que Helen empiece sin pagar servidor ni dominio, usando el computador de sus padres. Es **el mismo repositorio y el mismo programa**: lo propio de cada instalación es su `.env.casa` y su base de datos (ninguno se sube a GitHub).

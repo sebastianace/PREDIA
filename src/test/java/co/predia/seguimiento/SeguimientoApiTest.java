@@ -196,7 +196,7 @@ class SeguimientoApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.sugerido").value(true))
                 .andExpect(jsonPath("$.inmuebles", hasSize(1)))
                 .andExpect(jsonPath("$.inmuebles[0].inmueble.codigo").value("BUE-1"))
-                .andExpect(jsonPath("$.texto", containsString("Apto BUE-1")))
+                .andExpect(jsonPath("$.texto", containsString("Apto de prueba BUE-1")))
                 .andExpect(jsonPath("$.texto", containsString("$250.000.000")))
                 // Sin IA configurada en las pruebas, el texto sale de la plantilla.
                 .andExpect(jsonPath("$.origen").value("PLANTILLA"));
