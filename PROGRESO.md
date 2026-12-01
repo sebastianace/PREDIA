@@ -8,7 +8,9 @@ Corrida en el Mac de Sebastián (macOS, Java 21, Docker, PostgreSQL 16 real) sob
 - **Dos pruebas mal escritas** (no eran fallos del programa): `AltaInmobiliariaApiTest` buscaba al administrador nuevo con el filtro «activo», pero nace inactivo hasta usar su enlace (ahora lo comprueba); `SeguimientoApiTest` esperaba el texto «Apto BUE-1» y el título real es «Apto de prueba BUE-1».
 - Antes, sobre `main`, `SwaggerApagadoTest` fallaba porque una ruta inexistente respondía 500: ya responde 404.
 
-Siguen sin verificarse: la construcción de las imágenes Docker, un correo con logo visto en Gmail y la hoja impresa con marca.
+**Imágenes Docker (mismo día, Mac de Sebastián, Docker 29):** `docker compose … build` de **producción** y de **casa** terminaron sin errores (app 940 MB, web 89 MB; el chequeo del idioma español de Tesseract pasó). Solo se *construyeron*: no se levantaron, así que sigue sin verificarse el arranque real con el perfil `produccion` activo.
+
+Siguen sin verificarse: el arranque real de la pila (casa y producción), un correo con logo visto en Gmail y la hoja impresa con marca.
 
 ## Predia en casa (sin gastar) ✅ (30/11/2026)
 
