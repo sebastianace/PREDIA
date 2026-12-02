@@ -15,6 +15,8 @@ import co.predia.cierre.negocio.TipoPersona;
 import co.predia.cierre.recordatorios.ServicioRecordatorios;
 import co.predia.clientes.Cliente;
 import co.predia.clientes.ClienteRepository;
+import co.predia.clientes.EstadoSeguimiento;
+import co.predia.clientes.FuenteCliente;
 import co.predia.clientes.Intencion;
 import co.predia.credito.TasaCredito;
 import co.predia.credito.TasaCreditoRepository;
@@ -218,7 +220,7 @@ public class DatosDemo implements ApplicationRunner {
 
         ParametrosInmobiliaria p = new ParametrosInmobiliaria(id);
         p.actualizar(new BigDecimal("0.30"), new BigDecimal("0.30"), new BigDecimal("0.20"), 20, 7,
-                List.of("Bucaramanga"), new BigDecimal("0.300"), "notificaciones@altos.test");
+                List.of("Bucaramanga"), new BigDecimal("0.300"), "notificaciones@altos.test", 3);
         parametros.save(p);
 
         sembrarInmuebles(id);
@@ -238,7 +240,10 @@ public class DatosDemo implements ApplicationRunner {
                     new BigDecimal("7500000"), new BigDecimal("90000000"), BigDecimal.ZERO, Intencion.COMPRAR,
                     (short) 3, List.of("Floridablanca"),
                     "Apartamento de tres habitaciones con parqueadero, que acepte mascotas y esté cerca de colegios.");
+            paolaYJuan.cambiarFuente(FuenteCliente.MARKETPLACE);
+            paolaYJuan.registrarContacto(Instant.now().minus(1, ChronoUnit.DAYS), null);
             clientes.save(paolaYJuan);
+            sembrarClientesDeSeguimiento(id, laura);
             log.info("Cliente de demo sembrado: Paola y Juan (ficticio).");
         }
         if (tasas.countByInmobiliariaId(id) == 0) {
@@ -246,6 +251,36 @@ public class DatosDemo implements ApplicationRunner {
                     LocalDate.of(2026, 1, 1), "Tasa de ejemplo para la demo; no es una tasa real", true, null));
             log.info("Tasa de ejemplo sembrada: Banco Ejemplo, 12 % E.A.");
         }
+    }
+
+    /**
+     * Tres clientes ficticios para la bandeja «A quién escribir hoy». Sus nombres van después de «Paola y Juan» en el
+     * orden alfabético: el negocio de la demo toma al primer cliente de la lista como comprador.
+     */
+    private void sembrarClientesDeSeguimiento(Long id, Usuario laura) {
+        Instant ahora = Instant.now();
+        Cliente rosa = new Cliente(id, laura.getId());
+        rosa.actualizarPerfil("Rosa Mantilla (ejemplo)", "rosa@ejemplo.test", "3101234567", new BigDecimal("8000000"),
+                new BigDecimal("95000000"), BigDecimal.ZERO, Intencion.COMPRAR, (short) 3,
+                List.of("Cabecera", "Cañaveral"), "Busca algo más grande que el apartamento que visitó.");
+        rosa.cambiarFuente(FuenteCliente.MARKETPLACE);
+        rosa.registrarContacto(ahora.minus(6, ChronoUnit.DAYS), null);
+        rosa.cambiarEstado(EstadoSeguimiento.VISITA_HECHA, null);
+        clientes.save(rosa);
+
+        Cliente samuel = new Cliente(id, laura.getId());
+        samuel.actualizarPerfil("Samuel Ríos (ejemplo)", "samuel@ejemplo.test", "3207654321", new BigDecimal("3500000"),
+                BigDecimal.ZERO, BigDecimal.ZERO, Intencion.ARRENDAR, (short) 3, List.of("Bucaramanga"), "");
+        samuel.cambiarFuente(FuenteCliente.INSTAGRAM);
+        samuel.registrarContacto(ahora.minus(4, ChronoUnit.DAYS), null);
+        clientes.save(samuel);
+
+        Cliente teresa = new Cliente(id, laura.getId());
+        teresa.actualizarPerfil("Teresa Pinilla (ejemplo)", "teresa@ejemplo.test", "3158889900", new BigDecimal("5200000"),
+                new BigDecimal("70000000"), BigDecimal.ZERO, Intencion.COMPRAR, (short) 3, List.of("Provenza"), "");
+        teresa.cambiarFuente(FuenteCliente.TIKTOK);
+        teresa.registrarContacto(ahora.minus(3, ChronoUnit.DAYS), null);
+        clientes.save(teresa);
     }
 
     /**

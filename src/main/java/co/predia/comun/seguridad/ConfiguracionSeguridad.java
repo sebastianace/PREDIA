@@ -62,7 +62,13 @@ public class ConfiguracionSeguridad {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/activar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/invitaciones/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/sistema/salud").permitAll()
                         .requestMatchers("/api/auth/yo").authenticated()
+                        // La marca: pública para el ingreso; la lee cualquier usuario (los portales la muestran); la cambia el ADMIN.
+                        .requestMatchers(HttpMethod.GET, "/api/marca/publica", "/api/marca/icono/*", "/api/marca/manifest.webmanifest").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/marca").authenticated()
+                        .requestMatchers("/api/marca/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/marca").hasRole("ADMIN")
                         // El portal es solo del propietario, y el propietario solo tiene el portal.
                         .requestMatchers("/api/portal/**").hasRole("PROPIETARIO")
                         .requestMatchers("/api/comprador/**").hasRole("COMPRADOR")
@@ -71,6 +77,7 @@ public class ConfiguracionSeguridad {
                         .requestMatchers("/error").permitAll()
                         // Escrituras de configuración: solo ADMIN (se revisa antes de validar el cuerpo).
                         .requestMatchers(HttpMethod.PUT, "/api/parametros").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/clientes/*/asesor").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/tasas").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/tasas/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/tasas/**").hasRole("ADMIN")

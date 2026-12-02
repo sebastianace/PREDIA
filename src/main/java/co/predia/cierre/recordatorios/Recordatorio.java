@@ -53,6 +53,10 @@ public class Recordatorio {
     @Column(name = "origen_texto", nullable = false, updatable = false)
     private OrigenTexto origenTexto;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CanalRecordatorio canal = CanalRecordatorio.CORREO;
+
     @Column(name = "creado_en", nullable = false, insertable = false, updatable = false)
     private Instant creadoEn;
 
@@ -98,6 +102,17 @@ public class Recordatorio {
         this.error = null;
     }
 
+    /** El asesor lo envió por WhatsApp desde su propio número y lo confirma: queda aprobado y enviado en el mismo acto. */
+    public void marcarEnviadoPorWhatsapp(Long usuarioId) {
+        Instant ahora = Instant.now();
+        this.canal = CanalRecordatorio.WHATSAPP;
+        this.estado = EstadoRecordatorio.ENVIADO;
+        this.aprobadoPor = usuarioId;
+        this.aprobadoEn = ahora;
+        this.enviadoEn = ahora;
+        this.error = null;
+    }
+
     public void marcarEnviado() {
         this.estado = EstadoRecordatorio.ENVIADO;
         this.enviadoEn = Instant.now();
@@ -128,6 +143,7 @@ public class Recordatorio {
     public String getCuerpoSugerido() { return cuerpoSugerido; }
     public String getCuerpoFinal() { return cuerpoFinal; }
     public OrigenTexto getOrigenTexto() { return origenTexto; }
+    public CanalRecordatorio getCanal() { return canal; }
     public Instant getCreadoEn() { return creadoEn; }
     public Long getEditadoPor() { return editadoPor; }
     public Long getAprobadoPor() { return aprobadoPor; }

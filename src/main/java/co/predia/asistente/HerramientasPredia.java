@@ -111,7 +111,7 @@ public class HerramientasPredia {
             Map<String, Object> salida = new LinkedHashMap<>();
 
             if (paraCliente != null && !paraCliente.isBlank()) {
-                Cliente cliente = servicios.resolvedor().cliente(tenant, paraCliente);
+                Cliente cliente = servicios.resolvedor().cliente(usuario, paraCliente);
                 PresupuestoCliente presupuesto = servicios.presupuestos().calcular(tenant, cliente.getId(), null, null, false);
                 if (tope == null) {
                     tope = presupuesto.presupuesto().topeDeCompra();
@@ -157,7 +157,7 @@ public class HerramientasPredia {
             @ToolParam(required = false, description = "Plazo en años (1 a 30). Por defecto el de la inmobiliaria") Integer plazoAnios) {
         return ejecutar("calcularPresupuesto", () -> {
             Long tenant = usuario.inmobiliariaId();
-            Cliente c = servicios.resolvedor().cliente(tenant, cliente);
+            Cliente c = servicios.resolvedor().cliente(usuario, cliente);
             PresupuestoCliente p = servicios.presupuestos().calcular(tenant, c.getId(), plazoAnios, null, false);
             CalculadoraPresupuesto.Presupuesto pr = p.presupuesto();
 
@@ -196,7 +196,7 @@ public class HerramientasPredia {
         return ejecutar("simularCredito", () -> {
             Long tenant = usuario.inmobiliariaId();
             Inmueble i = servicios.resolvedor().inmueble(tenant, inmueble);
-            Cliente c = servicios.resolvedor().cliente(tenant, cliente);
+            Cliente c = servicios.resolvedor().cliente(usuario, cliente);
             SimulacionCredito s = servicios.simulador().simular(tenant,
                     new SimuladorCreditoService.Solicitud(null, i.getId(), c.getId(), plazoAnios, null,
                             vacioANulo(banco)));
@@ -240,7 +240,7 @@ public class HerramientasPredia {
             if (saldo == null || tasaEaPorcentaje == null || cuotasPendientes == null || abono == null) {
                 throw new ReglaNegocioException("Faltan datos: saldo, tasa, cuotas pendientes y abono.");
             }
-            Cliente c = vacioANulo(cliente) == null ? null : servicios.resolvedor().cliente(tenant, cliente);
+            Cliente c = vacioANulo(cliente) == null ? null : servicios.resolvedor().cliente(usuario, cliente);
             Frecuencia f = frecuenciaDe(frecuencia);
             Modo modo = "cuota".equalsIgnoreCase(vacioANulo(reduce)) ? Modo.REDUCIR_CUOTA : Modo.REDUCIR_PLAZO;
             // La tasa llega en porcentaje; la API trabaja con fracciones.

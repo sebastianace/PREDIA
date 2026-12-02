@@ -1,0 +1,28 @@
+# El dominio llega por la variable PREDIA_DOMINIO (ver .env.production.example). Caddy pide y renueva solo el certificado
+# de Let's Encrypt: para eso el dominio debe apuntar al servidor y los puertos 80 y 443 deben estar abiertos.
+{$PREDIA_DOMINIO} {
+	encode gzip
+
+	# La API pasa al backend (otro contenedor, solo visible dentro de la red de Docker).
+	handle /api/* {
+		request_body {
+			# Coincide con spring.servlet.multipart.max-request-size (los PDF pueden pesar hasta 20 MB).
+			max_size 21MB
+		}
+		reverse_proxy app:8080
+	}
+
+	# Todo lo demás es la interfaz compilada; las rutas de React caen en index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

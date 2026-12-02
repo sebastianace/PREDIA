@@ -21,6 +21,8 @@ export function Usuarios() {
   const [creando, setCreando] = useState(false)
   const [invitado, setInvitado] = useState<UsuarioInvitado | null>(null)
   const [copiado, setCopiado] = useState(false)
+  const [pruebaCorreo, setPruebaCorreo] = useState<{ ok: boolean; texto: string } | null>(null)
+  const [probando, setProbando] = useState(false)
 
   const cargar = () => api<UsuarioPersonal[]>('/usuarios').then(setLista).catch((e) => setError(e.message))
   useEffect(() => { void cargar() }, [])
@@ -36,6 +38,19 @@ export function Usuarios() {
       setError(err instanceof ErrorApi ? err.message : 'No se pudo crear el usuario.')
     } finally {
       setCreando(false)
+    }
+  }
+
+  // Comprueba que el correo quedó bien configurado: llega un mensaje a la dirección del propio administrador.
+  const probarCorreo = async () => {
+    setProbando(true); setPruebaCorreo(null)
+    try {
+      const r = await api<{ enviadoA: string }>('/usuarios/correo-de-prueba', { method: 'POST' })
+      setPruebaCorreo({ ok: true, texto: `Enviado a ${r.enviadoA}. Revisa tu bandeja (y la de spam): si llega, las invitaciones y los recordatorios también llegarán.` })
+    } catch (err) {
+      setPruebaCorreo({ ok: false, texto: err instanceof ErrorApi ? err.message : 'No se pudo enviar el correo de prueba.' })
+    } finally {
+      setProbando(false)
     }
   }
 
@@ -71,6 +86,14 @@ export function Usuarios() {
         El personal de tu inmobiliaria. Cada persona recibe un enlace para crear su contraseña; a los propietarios se les
         invita desde su negocio.
       </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <button type="button" onClick={() => void probarCorreo()} disabled={probando} className={claseBotonSecundario}>
+          {probando ? 'Enviando…' : 'Enviar un correo de prueba'}
+        </button>
+        <span className="text-niebla">Comprueba que el correo está bien configurado: te llega un mensaje a tu dirección.</span>
+      </div>
+      {pruebaCorreo && <div className="mt-3"><Aviso tipo={pruebaCorreo.ok ? 'info' : 'error'}>{pruebaCorreo.texto}</Aviso></div>}
 
       <form onSubmit={crear} className="mt-6 rounded-panel border border-linea bg-white p-5">
         <h2 className="text-base font-semibold">Nuevo usuario</h2>

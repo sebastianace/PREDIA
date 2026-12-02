@@ -6,6 +6,8 @@ import co.predia.cierre.negocio.NegocioRepository;
 import co.predia.cierre.negocio.Propietario;
 import co.predia.cierre.negocio.PropietarioRepository;
 import co.predia.clientes.Cliente;
+import co.predia.clientes.AccesoClientes;
+import co.predia.comun.seguridad.UsuarioActual;
 import co.predia.clientes.ClienteRepository;
 import co.predia.inventario.Inmueble;
 import co.predia.inventario.InmuebleRepository;
@@ -26,27 +28,30 @@ import java.util.stream.Collectors;
 public class ResolvedorEntidades {
 
     private final ClienteRepository clientes;
+    private final AccesoClientes acceso;
     private final InmuebleRepository inmuebles;
     private final NegocioRepository negocios;
     private final PropietarioRepository propietarios;
 
     public ResolvedorEntidades(ClienteRepository clientes, InmuebleRepository inmuebles, NegocioRepository negocios,
-                               PropietarioRepository propietarios) {
+                               PropietarioRepository propietarios, AccesoClientes acceso) {
         this.clientes = clientes;
+        this.acceso = acceso;
         this.inmuebles = inmuebles;
         this.negocios = negocios;
         this.propietarios = propietarios;
     }
 
     @Transactional(readOnly = true)
-    public Cliente cliente(Long tenant, String referencia) {
+    public Cliente cliente(UsuarioActual usuario, String referencia) {
         if (Texto.esNumero(referencia)) {
-            var porId = clientes.findByIdAndInmobiliariaId(Long.valueOf(referencia.strip()), tenant);
+            // Un cliente fuera del alcance del asesor que pregunta no se encuentra ni por su id.
+            var porId = acceso.buscar(usuario, Long.valueOf(referencia.strip()));
             if (porId.isPresent()) {
                 return porId.get();
             }
         }
-        return elegir("cliente", referencia, clientes.findByInmobiliariaIdOrderByNombreAsc(tenant),
+        return elegir("cliente", referencia, acceso.listar(usuario),
                 Cliente::getNombre, c -> "%s (id %d)".formatted(c.getNombre(), c.getId()));
     }
 

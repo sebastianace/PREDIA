@@ -100,7 +100,9 @@ public class ServicioComprador {
     @Transactional(readOnly = true)
     public PerfilComprador perfil(UsuarioActual comprador) {
         Cliente c = cliente(comprador);
-        AsesorDto asesor = usuarios.findByIdAndInmobiliariaId(c.getAutorizacionRegistradaPor(), c.getInmobiliariaId())
+        // El asesor que ve el comprador es el responsable actual: si el administrador lo cambia, el portal lo refleja.
+        AsesorDto asesor = c.getAsesorId() == null ? null
+                : usuarios.findByIdAndInmobiliariaId(c.getAsesorId(), c.getInmobiliariaId())
                 .map(u -> new AsesorDto(u.getNombre(), u.getEmail())).orElse(null);
         return new PerfilComprador(c.getNombre(), asesor, presupuesto(c));
     }

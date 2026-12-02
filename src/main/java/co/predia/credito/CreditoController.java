@@ -22,7 +22,10 @@ public class CreditoController {
     private final SimuladorCreditoService simulador;
     private final SesionActual sesion;
 
-    public CreditoController(SimuladorCreditoService simulador, SesionActual sesion) {
+    private final co.predia.clientes.AccesoClientes acceso;
+
+    public CreditoController(SimuladorCreditoService simulador, SesionActual sesion, co.predia.clientes.AccesoClientes acceso) {
+        this.acceso = acceso;
         this.simulador = simulador;
         this.sesion = sesion;
     }
@@ -30,6 +33,9 @@ public class CreditoController {
     @PostMapping("/simular")
     @Operation(summary = "Simula un crédito hipotecario con cuota fija (sistema francés)")
     public SimulacionCredito simular(@Valid @RequestBody SolicitudSimulacion s) {
+        if (s.clienteId() != null) {
+            acceso.obtener(sesion.usuario(), s.clienteId());   // un cliente ajeno responde «no existe»
+        }
         return simulador.simular(sesion.inmobiliariaId(),
                 new SimuladorCreditoService.Solicitud(s.monto(), s.inmuebleId(), s.clienteId(), s.plazoAnios(),
                         s.tasaId(), s.banco()));

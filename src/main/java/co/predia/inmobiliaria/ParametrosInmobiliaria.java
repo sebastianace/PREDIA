@@ -43,6 +43,16 @@ public class ParametrosInmobiliaria {
     @Column(name = "ciudades_con_valorizacion", nullable = false, columnDefinition = "text[]")
     private List<String> ciudadesConValorizacion = new ArrayList<>();
 
+    @Column(name = "dias_sin_contacto", nullable = false)
+    private int diasSinContacto = 3;
+
+    @Column(name = "dias_con_oferta", nullable = false)
+    private int diasConOferta = 2;
+
+    /** false (por defecto): todos ven todos los clientes. true: cada asesor ve solo los suyos; el ADMIN ve todos. */
+    @Column(name = "clientes_por_asesor", nullable = false)
+    private boolean clientesPorAsesor = false;
+
     @Column(name = "umbral_similitud_rag", nullable = false)
     private BigDecimal umbralSimilitudRag = new BigDecimal("0.300");
 
@@ -65,14 +75,34 @@ public class ParametrosInmobiliaria {
     public BigDecimal getPctCuotaInicialVis() { return pctCuotaInicialVis; }
     public int getPlazoDefaultAnios() { return plazoDefaultAnios; }
     public int getDiasAlertaVencimiento() { return diasAlertaVencimiento; }
+    public int getDiasSinContacto() { return diasSinContacto; }
+    public int getDiasConOferta() { return diasConOferta; }
+    public boolean isClientesPorAsesor() { return clientesPorAsesor; }
     public List<String> getCiudadesConValorizacion() { return ciudadesConValorizacion; }
     public BigDecimal getUmbralSimilitudRag() { return umbralSimilitudRag; }
     public String getEmailRemitente() { return emailRemitente; }
     public Instant getActualizadoEn() { return actualizadoEn; }
 
+    /** Sin tocar los días sin contacto (se conserva el valor que ya tenía). */
     public void actualizar(BigDecimal pctCuotaMaxIngreso, BigDecimal pctCuotaInicial, BigDecimal pctCuotaInicialVis,
                            int plazoDefaultAnios, int diasAlertaVencimiento, List<String> ciudadesConValorizacion,
                            BigDecimal umbralSimilitudRag, String emailRemitente) {
+        actualizar(pctCuotaMaxIngreso, pctCuotaInicial, pctCuotaInicialVis, plazoDefaultAnios, diasAlertaVencimiento,
+                ciudadesConValorizacion, umbralSimilitudRag, emailRemitente, null);
+    }
+
+    public void actualizar(BigDecimal pctCuotaMaxIngreso, BigDecimal pctCuotaInicial, BigDecimal pctCuotaInicialVis,
+                           int plazoDefaultAnios, int diasAlertaVencimiento, List<String> ciudadesConValorizacion,
+                           BigDecimal umbralSimilitudRag, String emailRemitente, Integer diasSinContacto) {
+        actualizar(pctCuotaMaxIngreso, pctCuotaInicial, pctCuotaInicialVis, plazoDefaultAnios, diasAlertaVencimiento,
+                ciudadesConValorizacion, umbralSimilitudRag, emailRemitente, diasSinContacto, null, null);
+    }
+
+    /** Los {@code null} conservan el valor que ya tenía (así un cliente de la API que no los conoce no los pisa). */
+    public void actualizar(BigDecimal pctCuotaMaxIngreso, BigDecimal pctCuotaInicial, BigDecimal pctCuotaInicialVis,
+                           int plazoDefaultAnios, int diasAlertaVencimiento, List<String> ciudadesConValorizacion,
+                           BigDecimal umbralSimilitudRag, String emailRemitente, Integer diasSinContacto,
+                           Integer diasConOferta, Boolean clientesPorAsesor) {
         this.pctCuotaMaxIngreso = pctCuotaMaxIngreso;
         this.pctCuotaInicial = pctCuotaInicial;
         this.pctCuotaInicialVis = pctCuotaInicialVis;
@@ -81,6 +111,15 @@ public class ParametrosInmobiliaria {
         this.ciudadesConValorizacion = new ArrayList<>(ciudadesConValorizacion);
         this.umbralSimilitudRag = umbralSimilitudRag;
         this.emailRemitente = emailRemitente;
+        if (diasSinContacto != null) {
+            this.diasSinContacto = diasSinContacto;
+        }
+        if (diasConOferta != null) {
+            this.diasConOferta = diasConOferta;
+        }
+        if (clientesPorAsesor != null) {
+            this.clientesPorAsesor = clientesPorAsesor;
+        }
         this.actualizadoEn = Instant.now();
     }
 }

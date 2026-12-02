@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ErrorApi } from '../api/cliente'
 import type { EstadoInmueble, Inmueble } from '../api/tipos'
 import { Aviso, Campo, CampoPesos, claseBotonPrimario, claseInput } from '../componentes/Formulario'
+import { AnunciosInmueble } from '../componentes/AnunciosInmueble'
 import { GaleriaInmueble } from '../componentes/GaleriaInmueble'
 
 const tipos = ['APARTAMENTO', 'CASA', 'LOCAL', 'OFICINA', 'LOTE'] as const
@@ -162,6 +163,8 @@ export function InmuebleForm() {
           {guardando ? 'Guardando…' : edicion ? 'Guardar cambios' : 'Crear inmueble'}
         </button>
       </form>
+
+      {edicion && id && <AnunciosInmueble inmuebleId={Number(id)} />}
     </div>
   )
 }

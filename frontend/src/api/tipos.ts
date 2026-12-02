@@ -137,6 +137,13 @@ export interface Cliente {
   topeDeCompra?: number | null
   limitadoPor?: 'AHORRO' | 'CAPACIDAD_DE_PAGO' | null
   fotoVersion?: string | null
+  fuente?: FuenteCliente
+  estadoSeguimiento?: EstadoSeguimiento
+  /** El asesor responsable; null = sin asesor. */
+  asesorId?: number | null
+  asesorNombre?: string | null
+  ultimoContactoEn?: string | null
+  proximoContacto?: string | null
 }
 
 /** Lo que la IA propone a partir de lo que dijo el cliente: solo una sugerencia que el asesor confirma. */
@@ -329,6 +336,9 @@ export interface Recordatorio {
   enviadoEn: string | null
   error: string | null
   advertencias: string[]
+  canal: 'CORREO' | 'WHATSAPP'
+  /** El celular del propietario en formato internacional (573101234567); null si no tiene uno válido. */
+  numeroWhatsapp: string | null
 }
 
 export interface Requisito {
@@ -691,4 +701,217 @@ export interface RendimientoEquipo {
   periodo: Periodo
   asesores: Rendimiento[]
   totales: { vendidos: number; valorVendido: number; asesores: number }
+}
+
+
+// ---------- Seguimiento de clientes ----------
+
+export type FuenteCliente = 'MARKETPLACE' | 'TIKTOK' | 'INSTAGRAM' | 'REFERIDO' | 'OTRO'
+export type EstadoSeguimiento = 'NUEVO' | 'CONVERSANDO' | 'VISITA_HECHA' | 'CON_OFERTA' | 'COMPRADO' | 'DESCARTADO'
+export type MotivoSeguimiento = 'SIN_PRIMER_MENSAJE' | 'SIN_CONTACTO' | 'VISITA_SIN_RESPUESTA' | 'OFERTA_SIN_MOVIMIENTO'
+export type CanalContacto = 'WHATSAPP' | 'LLAMADA' | 'VISITA' | 'OTRO'
+
+export interface ItemBandeja {
+  clienteId: number
+  nombre: string
+  fotoVersion: string | null
+  intencion: Intencion
+  fuente: FuenteCliente
+  estado: EstadoSeguimiento
+  motivo: MotivoSeguimiento
+  diasSinContacto: number
+  /** Compra: lo que le alcanza. Arriendo: el canon máximo. Null si no se pudo calcular. */
+  tope: number | null
+  zonas: string[]
+  habitacionesMin: number
+  tieneWhatsapp: boolean
+  asesorId: number | null
+  asesorNombre: string | null
+}
+
+export interface Bandeja {
+  fecha: string
+  diasSinContacto: number
+  resumen: Partial<Record<EstadoSeguimiento, number>>
+  pendientes: ItemBandeja[]
+}
+
+export interface SugerenciaInmueble {
+  inmueble: Inmueble
+  razones: string[]
+}
+
+export interface BorradorMensaje {
+  clienteId: number
+  texto: string
+  origen: 'IA' | 'PLANTILLA'
+  sugerido: boolean
+  inmuebles: SugerenciaInmueble[]
+  numeroWhatsapp: string | null
+  enlaceWhatsapp: string | null
+  aviso: string | null
+}
+
+export interface ContactoCliente {
+  id: number
+  canal: CanalContacto
+  nota: string
+  creadoEn: string
+  asesor: string
+  inmueblesOfrecidos: { id: number; codigo: string; titulo: string }[]
+}
+
+export interface SeguimientoCliente {
+  clienteId: number
+  fuente: FuenteCliente
+  estado: EstadoSeguimiento
+  ultimoContacto: string | null
+  proximoContacto: string | null
+  motivoDescarte: string | null
+  pendienteHoy: { motivo: MotivoSeguimiento; diasSinContacto: number; urgencia: number } | null
+  contactos: ContactoCliente[]
+}
+
+
+// ---------- Firmas próximas ----------
+
+export type GrupoFirma = 'FECHA_VENCIDA' | 'ESTA_SEMANA' | 'MAS_ADELANTE' | 'SIN_FECHA'
+
+export interface FirmaProxima {
+  negocioId: number
+  inmueble: string
+  propietario: string
+  fechaFirma: string | null
+  /** Negativo si la fecha ya pasó; null si no hay fecha. */
+  diasRestantes: number | null
+  grupo: GrupoFirma
+  listoParaFirmar: boolean
+  semaforo: string
+  faltan: number
+  vencidos: number
+  porVencer: number
+  pendientes: { nombre: string; estado: string }[]
+  propietarioConWhatsapp: boolean
+  tieneRecordatorioPorAprobar: boolean
+}
+
+export interface FirmasProximas {
+  fecha: string
+  negociosAbiertos: number
+  requierenAtencion: number
+  listosParaFirmar: number
+  sinFecha: number
+  firmas: FirmaProxima[]
+}
+
+// ---------- Dueño y anuncios del inmueble ----------
+
+export type CanalPublicacion = 'MARKETPLACE' | 'TIKTOK' | 'INSTAGRAM' | 'OTRO'
+export type AlertaAnuncio = 'RETIRAR' | 'PRECIO_VIEJO'
+
+export interface Publicacion {
+  canal: CanalPublicacion
+  enlace: string | null
+  /** El precio que dice el anuncio. */
+  precioPublicado: number
+  publicadoEn: string
+  /** El anuncio muestra un precio distinto al actual del inmueble. */
+  precioDesactualizado: boolean
+}
+
+export interface DuenoInmueble {
+  id: number
+  nombre: string
+  telefono: string | null
+  /** El celular en formato internacional (573101234567); null si no es un celular válido. */
+  numeroWhatsapp: string | null
+}
+
+export interface ExtraInmueble {
+  dueno: DuenoInmueble | null
+  publicaciones: Publicacion[]
+  alerta: AlertaAnuncio | null
+}
+
+export interface ExtrasInventario {
+  porInmueble: Record<string, ExtraInmueble>
+  resumen: { paraRetirar: number; precioViejo: number }
+}
+
+// ---------- Importación del inventario ----------
+
+export interface FilaImportacion {
+  /** El número de fila de la hoja (la 1 es el encabezado). */
+  numero: number
+  codigo: string
+  titulo: string
+  errores: string[]
+}
+
+export interface ReporteImportacion {
+  totalFilas: number
+  validas: number
+  conErrores: number
+  importado: boolean
+  creados: number
+  filas: FilaImportacion[]
+}
+
+// ---------- Marca de la inmobiliaria ----------
+
+export type TipoLetra = 'MODERNA' | 'CLASICA' | 'REDONDEADA'
+
+export interface PaletaMarca {
+  marca: string
+  oscuro: string
+  accion: string
+  accionHondo: string
+  suave: string
+  papel: string
+  trazo: string
+}
+
+export interface Marca {
+  /** false: la inmobiliaria no ha configurado su marca y se conserva el diseño de Predia. */
+  configurada: boolean
+  nombreComercial: string | null
+  subtitulo: string | null
+  colorPrincipal: string | null
+  tipoLetra: TipoLetra
+  whatsapp: string | null
+  numeroWhatsapp: string | null
+  instagram: string | null
+  tiktok: string | null
+  facebook: string | null
+  correo: string | null
+  sitioWeb: string | null
+  servicios: string[]
+  dominio: string | null
+  paleta: PaletaMarca | null
+  avisos: string[]
+  /** El logo como «data:image/png;base64,…». */
+  logo: string | null
+  /** Con fondo transparente se puede mostrar en blanco sobre una franja de color. */
+  logoTransparente: boolean
+  logoVersion: string | null
+  /** Versión del ícono de la pestaña y de la pantalla de inicio; null si no subió uno. */
+  iconoVersion: string | null
+}
+
+// ---------- Ajustes de la inmobiliaria ----------
+
+export interface Ajustes {
+  /** Fracciones: 0,30 = 30 %. */
+  pctCuotaMaxIngreso: number
+  pctCuotaInicial: number
+  pctCuotaInicialVis: number
+  plazoDefaultAnios: number
+  diasAlertaVencimiento: number
+  ciudadesConValorizacion: string[]
+  umbralSimilitudRag: number
+  emailRemitente: string | null
+  diasSinContacto: number
+  diasConOferta: number
+  /** true: cada asesor ve solo sus clientes (el administrador ve todos). false: todos ven todos. */
+  clientesPorAsesor: boolean
 }

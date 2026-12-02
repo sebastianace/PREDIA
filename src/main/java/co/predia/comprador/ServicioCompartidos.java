@@ -32,10 +32,12 @@ public class ServicioCompartidos {
 
     private final InmuebleCompartidoRepository compartidos;
     private final ClienteRepository clientes;
+    private final co.predia.clientes.AccesoClientes acceso;
     private final InmuebleRepository inmuebles;
 
     public ServicioCompartidos(InmuebleCompartidoRepository compartidos, ClienteRepository clientes,
-                               InmuebleRepository inmuebles) {
+                               InmuebleRepository inmuebles, co.predia.clientes.AccesoClientes acceso) {
+        this.acceso = acceso;
         this.compartidos = compartidos;
         this.clientes = clientes;
         this.inmuebles = inmuebles;
@@ -78,8 +80,7 @@ public class ServicioCompartidos {
     }
 
     private Cliente cliente(UsuarioActual u, Long id) {
-        return clientes.findByIdAndInmobiliariaId(id, u.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", id));
+        return acceso.obtener(u, id);
     }
 
     private Inmueble inmueble(UsuarioActual u, Long id) {

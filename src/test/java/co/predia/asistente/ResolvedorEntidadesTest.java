@@ -5,6 +5,7 @@ import co.predia.cierre.negocio.Negocio;
 import co.predia.cierre.negocio.Propietario;
 import co.predia.cierre.negocio.TipoPersona;
 import co.predia.clientes.Cliente;
+import co.predia.comun.seguridad.UsuarioActual;
 import co.predia.inmobiliaria.Inmobiliaria;
 import co.predia.inmobiliaria.Rol;
 import co.predia.inmobiliaria.Usuario;
@@ -25,6 +26,10 @@ class ResolvedorEntidadesTest extends PruebaIntegracion {
         i.setTitulo(titulo);
         i.setBarrio(barrio);
         return inmuebles.save(i);
+    }
+
+    private static UsuarioActual actual(Usuario u) {
+        return new UsuarioActual(u.getId(), u.getInmobiliariaId(), u.getNombre(), u.getEmail(), u.getRol());
     }
 
     @Test
@@ -54,10 +59,11 @@ class ResolvedorEntidadesTest extends PruebaIntegracion {
     @Test
     void unaReferenciaVaciaOQueNoExisteSeExplica() {
         Inmobiliaria a = crearInmobiliaria("Resolvedor Vacío");
+        UsuarioActual yo = actual(crearUsuario(a, Rol.ASESOR));
 
-        assertThatThrownBy(() -> resolvedor.cliente(a.getId(), "  de la "))
+        assertThatThrownBy(() -> resolvedor.cliente(yo, "  de la "))
                 .isInstanceOf(ReferenciaException.class).hasMessageContaining("Indica");
-        assertThatThrownBy(() -> resolvedor.cliente(a.getId(), "Nadie Conocido"))
+        assertThatThrownBy(() -> resolvedor.cliente(yo, "Nadie Conocido"))
                 .isInstanceOf(ReferenciaException.class).hasMessageContaining("No encontré");
     }
 
@@ -66,13 +72,15 @@ class ResolvedorEntidadesTest extends PruebaIntegracion {
         Inmobiliaria a = crearInmobiliaria("Resolvedor Dueña");
         Inmobiliaria b = crearInmobiliaria("Resolvedor Ajena");
         Usuario asesorA = crearUsuario(a, Rol.ASESOR);
+        UsuarioActual deA = actual(asesorA);
+        UsuarioActual deB = actual(crearUsuario(b, Rol.ASESOR));
         Cliente cliente = crearCliente(a, asesorA, "Paola y Juan", "7500000", "90000000");
         Inmueble apto = inmueble(a, "APT-1102", "Apartamento 1102 Cañaveral", "Cañaveral");
 
-        assertThat(resolvedor.cliente(a.getId(), "Paola").getId()).isEqualTo(cliente.getId());
-        assertThatThrownBy(() -> resolvedor.cliente(b.getId(), "Paola"))
+        assertThat(resolvedor.cliente(deA, "Paola").getId()).isEqualTo(cliente.getId());
+        assertThatThrownBy(() -> resolvedor.cliente(deB, "Paola"))
                 .isInstanceOf(ReferenciaException.class);
-        assertThatThrownBy(() -> resolvedor.cliente(b.getId(), String.valueOf(cliente.getId())))
+        assertThatThrownBy(() -> resolvedor.cliente(deB, String.valueOf(cliente.getId())))
                 .isInstanceOf(ReferenciaException.class);
         assertThatThrownBy(() -> resolvedor.inmueble(b.getId(), String.valueOf(apto.getId())))
                 .isInstanceOf(ReferenciaException.class);

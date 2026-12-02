@@ -5,6 +5,8 @@ import { CotaAvance } from '../componentes/Cota'
 import { Aviso, claseBotonPrimario, claseBotonSecundario, claseInput } from '../componentes/Formulario'
 import { FotoDeInmueble } from '../componentes/FotoInmueble'
 import { Icono } from '../componentes/Iconos'
+import { LogoMarca } from '../componentes/LogoMarca'
+import { useMarca } from '../marca/Marca'
 import { EstadoRequisitoChip } from '../componentes/Semaforo'
 import { Terreno } from '../componentes/Terreno'
 import { formatoFecha, formatoFechaHora } from '../formato'
@@ -20,6 +22,7 @@ const prioridad = (d: DocumentoPortal) =>
  */
 export function Portal() {
   const { usuario, cerrar } = useSesion()
+  const { configurada } = useMarca()
   const [negocios, setNegocios] = useState<NegocioPortal[] | null>(null)
   const [elegido, setElegido] = useState<number | null>(null)
   const [detalle, setDetalle] = useState<DetallePortal | null>(null)
@@ -55,8 +58,8 @@ export function Portal() {
     <div className="min-h-dvh bg-papel">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-prusia px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white md:px-8">
         <div className="flex min-w-0 items-baseline">
-          <span className="ancha shrink-0 text-xl font-bold tracking-tight">Predia</span>
-          <span className="ml-2 truncate text-sm text-trazo sm:ml-3">{usuario?.inmobiliaria}</span>
+          <LogoMarca sobre="oscuro" altura={32} />
+          {!configurada && <span className="ml-2 truncate text-sm text-trazo sm:ml-3">{usuario?.inmobiliaria}</span>}
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="hidden truncate text-white/80 sm:inline">{usuario?.nombre}</span>

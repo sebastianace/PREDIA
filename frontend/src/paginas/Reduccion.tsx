@@ -7,6 +7,8 @@ import { CifraAcotada } from '../componentes/Cota'
 import { Terreno } from '../componentes/Terreno'
 import { formatoMeses, formatoPesos, formatoPorcentaje, formatoTasaEa } from '../formato'
 import { useSesion } from '../sesion/Sesion'
+import { LogoMarca } from '../componentes/LogoMarca'
+import { useMarca } from '../marca/Marca'
 
 const FILAS_POR_PAGINA = 24
 
@@ -377,9 +379,23 @@ function Estudio({ sim, columnas, inmobiliaria, asesor }: {
       : []),
   ]
 
+  const { marca, configurada } = useMarca()
+  const conMarca = configurada
   return (
     <section id="estudio" className="hidden bg-white p-2 text-black print:block">
-      <header className="flex items-start justify-between border-b-2 border-prusia pb-3">
+      {conMarca && marca?.paleta ? (
+        <>
+          <header className="-mx-2 -mt-2 flex items-center justify-between px-5 py-3 text-white" style={{ background: marca.paleta.marca }}>
+            <LogoMarca sobre="oscuro" altura={46} />
+            <div className="text-right text-[11px] leading-snug">
+              <div>{hoy}</div>
+              <div>Ley 546 de 1999 · Colombia</div>
+            </div>
+          </header>
+          <h1 className="ancha mt-3 text-xl font-semibold">Estudio de reducción de crédito</h1>
+        </>
+      ) : (
+        <header className="flex items-start justify-between border-b-2 border-prusia pb-3">
         <div>
           <div className="ancha text-xl font-semibold text-prusia">{inmobiliaria}</div>
           <div className="text-[11px] text-niebla">Estudio hecho con Predia</div>
@@ -394,7 +410,8 @@ function Estudio({ sim, columnas, inmobiliaria, asesor }: {
           <div>{hoy}</div>
           <div>Ley 546 de 1999 · Colombia</div>
         </div>
-      </header>
+        </header>
+      )}
       <dl className="mb-3.5 mt-3 grid grid-cols-3 gap-2.5 text-[11px]">
         <div><dt className="text-niebla">Cliente</dt><dd className="font-medium">{sim.clienteNombre ?? '—'}</dd></div>
         <div><dt className="text-niebla">Banco</dt><dd className="font-medium">{sim.banco ?? '—'}</dd></div>
@@ -411,6 +428,15 @@ function Estudio({ sim, columnas, inmobiliaria, asesor }: {
         <div className="border-t border-black pt-1">Firma del cliente</div>
         <div className="border-t border-black pt-1">Asesor: {asesor} · {inmobiliaria}</div>
       </div>
+      {conMarca && marca && (
+        <footer className="mt-6 space-y-0.5 px-4 py-2.5 text-[11px] leading-snug text-black" style={{ background: marca.paleta?.suave }}>
+          {marca.servicios.map((linea) => <div key={linea} className="font-semibold" style={{ color: marca.paleta?.oscuro }}>✓ {linea}</div>)}
+          {[marca.whatsapp && `WhatsApp ${marca.whatsapp}`, marca.instagram, marca.tiktok, marca.facebook].filter(Boolean).length > 0 && (
+            <div>{[marca.whatsapp && `WhatsApp ${marca.whatsapp}`, marca.instagram, marca.tiktok, marca.facebook].filter(Boolean).join(' · ')}</div>
+          )}
+          {[marca.correo, marca.sitioWeb].filter(Boolean).length > 0 && <div>{[marca.correo, marca.sitioWeb].filter(Boolean).join(' · ')}</div>}
+        </footer>
+      )}
     </section>
   )
 }

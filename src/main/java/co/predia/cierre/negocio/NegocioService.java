@@ -4,6 +4,7 @@ import co.predia.cierre.catalogo.CatalogoService;
 import co.predia.cierre.catalogo.RequisitoCatalogo;
 import co.predia.cierre.catalogo.RequisitoCatalogoRepository;
 import co.predia.cierre.catalogo.ReglaVigencia;
+import co.predia.clientes.AccesoClientes;
 import co.predia.clientes.ClienteRepository;
 import co.predia.comun.seguridad.UsuarioActual;
 import co.predia.comun.web.RecursoNoEncontradoException;
@@ -27,6 +28,7 @@ public class NegocioService {
     private final InmuebleRepository inmuebles;
     private final PropietarioRepository propietarios;
     private final ClienteRepository clientes;
+    private final AccesoClientes acceso;
     private final RequisitoNegocioRepository requisitosNegocio;
     private final RequisitoCatalogoRepository catalogo;
     private final CatalogoService catalogoService;
@@ -36,7 +38,9 @@ public class NegocioService {
     public NegocioService(NegocioRepository negocios, InmuebleRepository inmuebles,
                           PropietarioRepository propietarios, ClienteRepository clientes,
                           RequisitoNegocioRepository requisitosNegocio, RequisitoCatalogoRepository catalogo,
-                          CatalogoService catalogoService, DocumentoRepository documentos, Clock reloj) {
+                          CatalogoService catalogoService, DocumentoRepository documentos, Clock reloj,
+                          AccesoClientes acceso) {
+        this.acceso = acceso;
         this.negocios = negocios;
         this.inmuebles = inmuebles;
         this.propietarios = propietarios;
@@ -64,7 +68,7 @@ public class NegocioService {
             throw new ReglaNegocioException("El cierre de negocio, con los documentos del vendedor, aplica a "
                     + "inmuebles en venta.");
         }
-        validarParticipantes(tenant, d);
+        validarParticipantes(usuario, d);
 
         Negocio negocio = new Negocio(tenant, inmueble.getId(), usuario.id());
         negocio.actualizar(d.propietarioId(), d.clienteCompradorId(), d.fechaFirmaTentativa(),
@@ -82,10 +86,11 @@ public class NegocioService {
     }
 
     @Transactional
-    public Negocio actualizar(Long tenant, Long negocioId, Datos d) {
+    public Negocio actualizar(UsuarioActual usuario, Long negocioId, Datos d) {
+        Long tenant = usuario.inmobiliariaId();
         Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, tenant)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
-        validarParticipantes(tenant, d);
+        validarParticipantes(usuario, d);
         EstadoNegocio estadoActual = negocio.getEstado();
         EstadoNegocio nuevo = d.estado() == null ? estadoActual : d.estado();
         // Una venta solo se registra con «Cerrar negocio» (que exige la lista de documentos y deja quién la confirmó) y
@@ -150,12 +155,12 @@ public class NegocioService {
         fila.recibir(documentoId, fecha, usuario.id(), nota);
     }
 
-    private void validarParticipantes(Long tenant, Datos d) {
+    private void validarParticipantes(UsuarioActual usuario, Datos d) {
+        Long tenant = usuario.inmobiliariaId();
         propietarios.findByIdAndInmobiliariaId(d.propietarioId(), tenant)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Propietario", d.propietarioId()));
         if (d.clienteCompradorId() != null) {
-            clientes.findByIdAndInmobiliariaId(d.clienteCompradorId(), tenant)
-                    .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", d.clienteCompradorId()));
+            acceso.obtener(usuario, d.clienteCompradorId());
         }
     }
 }

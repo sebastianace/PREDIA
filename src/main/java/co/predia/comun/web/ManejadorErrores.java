@@ -15,6 +15,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -124,6 +126,12 @@ public class ManejadorErrores {
     ProblemDetail metodoNoPermitido(HttpRequestMethodNotSupportedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.METHOD_NOT_ALLOWED,
                 "Esa operación no está disponible para esta ruta.");
+    }
+
+    /** Una ruta que no existe (por ejemplo, la documentación apagada) es un 404, no un error del servidor. */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    ProblemDetail rutaInexistente(Exception e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Esa dirección no existe.");
     }
 
     @ExceptionHandler(Exception.class)

@@ -4,6 +4,9 @@ import co.predia.comun.seguridad.SesionActual;
 import co.predia.comun.seguridad.UsuarioActual;
 import co.predia.comun.web.RecursoNoEncontradoException;
 import co.predia.comun.web.ReglaNegocioException;
+import co.predia.inmobiliaria.Rol;
+import co.predia.inmobiliaria.Usuario;
+import co.predia.inmobiliaria.UsuarioRepository;
 import co.predia.perfil.FotoPerfilRepositorio;
 import co.predia.perfil.SujetoFoto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,10 +49,15 @@ public class ClienteController {
     private final ExtractorPerfil extractor;
     private final SesionActual sesion;
     private final FotoPerfilRepositorio fotos;
+    private final AccesoClientes acceso;
+    private final UsuarioRepository usuarios;
 
     public ClienteController(ClienteRepository clientes, PresupuestoService presupuestos, ExtractorPerfil extractor,
-                             SesionActual sesion, FotoPerfilRepositorio fotos) {
+                             SesionActual sesion, FotoPerfilRepositorio fotos, AccesoClientes acceso,
+                             UsuarioRepository usuarios) {
         this.fotos = fotos;
+        this.acceso = acceso;
+        this.usuarios = usuarios;
         this.clientes = clientes;
         this.presupuestos = presupuestos;
         this.extractor = extractor;
@@ -60,12 +68,24 @@ public class ClienteController {
     @Operation(summary = "Lista los clientes de la inmobiliaria")
     public List<ClienteDto> listar() {
         Map<Long, String> fotoDe = fotos.versiones(sesion.inmobiliariaId(), SujetoFoto.CLIENTE);
-        return clientes.findByInmobiliariaIdOrderByNombreAsc(sesion.inmobiliariaId()).stream()
-                .map(c -> ClienteDto.desde(c, topeDe(c), fotoDe.get(c.getId()))).toList();
+        List<Cliente> visibles = acceso.listar(sesion.usuario());
+        Map<Long, String> asesores = nombresDeAsesores(visibles);
+        return visibles.stream()
+                .map(c -> ClienteDto.desde(c, topeDe(c), fotoDe.get(c.getId()), asesores.get(c.getAsesorId()))).toList();
     }
 
     private ClienteDto conFoto(Cliente c) {
-        return ClienteDto.desde(c, null, fotos.version(sesion.inmobiliariaId(), SujetoFoto.CLIENTE, c.getId()).orElse(null));
+        return ClienteDto.desde(c, null, fotos.version(sesion.inmobiliariaId(), SujetoFoto.CLIENTE, c.getId()).orElse(null),
+                nombresDeAsesores(List.of(c)).get(c.getAsesorId()));
+    }
+
+    private Map<Long, String> nombresDeAsesores(List<Cliente> lista) {
+        java.util.Set<Long> ids = lista.stream().map(Cliente::getAsesorId).filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        Map<Long, String> nombres = new java.util.HashMap<>();
+        usuarios.findAllById(ids).stream().filter(u -> u.getInmobiliariaId().equals(sesion.inmobiliariaId()))
+                .forEach(u -> nombres.put(u.getId(), u.getNombre()));
+        return nombres;
     }
 
     /** El presupuesto de un comprador con el plazo y la tasa por defecto; null si no aplica o no hay tasa configurada. */
@@ -130,12 +150,31 @@ public class ClienteController {
     public PresupuestoCliente presupuesto(@PathVariable Long id, @RequestParam(required = false) Integer plazoAnios,
                                           @RequestParam(required = false) Long tasaId,
                                           @RequestParam(defaultValue = "false") boolean vis) {
+        // Antes de calcular: un cliente de otro asesor (si la inmobiliaria separa los clientes) responde «no existe».
+        buscar(id);
         return presupuestos.calcular(sesion.inmobiliariaId(), id, plazoAnios, tasaId, vis);
     }
 
     private Cliente buscar(Long id) {
-        return clientes.findByIdAndInmobiliariaId(id, sesion.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", id));
+        return acceso.obtener(sesion.usuario(), id);
+    }
+
+    @PutMapping("/{id}/asesor")
+    @Operation(summary = "Cambia el asesor responsable del cliente, o lo deja sin asesor (solo ADMIN)")
+    public ClienteDto cambiarAsesor(@PathVariable Long id, @RequestBody SolicitudAsesor s) {
+        Cliente cliente = buscar(id);
+        if (s.asesorId() != null) {
+            Usuario asesor = usuarios.findByIdAndInmobiliariaId(s.asesorId(), sesion.inmobiliariaId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Asesor", s.asesorId()));
+            if (!asesor.isActivo() || (asesor.getRol() != Rol.ASESOR && asesor.getRol() != Rol.ADMIN)) {
+                throw new ReglaNegocioException("Elige a una persona activa del personal de la inmobiliaria.");
+            }
+        }
+        cliente.asignarAsesor(s.asesorId());
+        return conFoto(clientes.save(cliente));
+    }
+
+    public record SolicitudAsesor(Long asesorId) {
     }
 
     private static void aplicar(Cliente cliente, SolicitudCliente s) {
@@ -146,6 +185,9 @@ public class ClienteController {
                 s.zonas() == null ? List.of() : s.zonas().stream().filter(z -> z != null && !z.isBlank())
                         .map(String::strip).toList(),
                 s.preferencias());
+        if (s.fuente() != null) {
+            cliente.cambiarFuente(s.fuente());
+        }
     }
 
     private static String vacioANulo(String valor) {
@@ -170,6 +212,7 @@ public class ClienteController {
             @Min(0) @Max(10) Integer habitacionesMin,
             List<@Size(max = 100) String> zonas,
             @Size(max = 2000) String preferencias,
-            Boolean autorizacionDatos) {
+            Boolean autorizacionDatos,
+            FuenteCliente fuente) {
     }
 }

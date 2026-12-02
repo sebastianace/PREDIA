@@ -1,5 +1,6 @@
 package co.predia.perfil;
 
+import co.predia.clientes.AccesoClientes;
 import co.predia.clientes.ClienteRepository;
 import co.predia.cierre.negocio.PropietarioRepository;
 import co.predia.comun.seguridad.UsuarioActual;
@@ -24,9 +25,11 @@ public class ServicioFotosPerfil {
     private final ClienteRepository clientes;
     private final PropietarioRepository propietarios;
     private final UsuarioRepository usuarios;
+    private final AccesoClientes acceso;
 
     public ServicioFotosPerfil(FotoPerfilRepositorio fotos, ClienteRepository clientes, PropietarioRepository propietarios,
-                               UsuarioRepository usuarios) {
+                               UsuarioRepository usuarios, AccesoClientes acceso) {
+        this.acceso = acceso;
         this.fotos = fotos;
         this.clientes = clientes;
         this.propietarios = propietarios;
@@ -47,7 +50,7 @@ public class ServicioFotosPerfil {
     }
 
     public FotoPerfilRepositorio.Bytes ver(UsuarioActual actor, SujetoFoto sujeto, Long id, boolean miniatura) {
-        verificarQueExiste(actor.inmobiliariaId(), sujeto, id);
+        verificarQueExiste(actor, sujeto, id);
         return fotos.leer(actor.inmobiliariaId(), sujeto, id, miniatura)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Foto de perfil", id));
     }
@@ -58,7 +61,7 @@ public class ServicioFotosPerfil {
     }
 
     private void verificarQuePuedeCambiar(UsuarioActual actor, SujetoFoto sujeto, Long id) {
-        verificarQueExiste(actor.inmobiliariaId(), sujeto, id);
+        verificarQueExiste(actor, sujeto, id);
         switch (sujeto) {
             case USUARIO -> {
                 if (!actor.esAdmin() && !actor.id().equals(id)) {
@@ -66,7 +69,7 @@ public class ServicioFotosPerfil {
                 }
             }
             case CLIENTE -> {
-                if (!clientes.findByIdAndInmobiliariaId(id, actor.inmobiliariaId()).orElseThrow().isAutorizacionDatos()) {
+                if (!acceso.obtener(actor, id).isAutorizacionDatos()) {
                     throw sinAutorizacion("El cliente");
                 }
             }
@@ -84,10 +87,11 @@ public class ServicioFotosPerfil {
     }
 
     /** Una persona de otra inmobiliaria responde igual que una que no existe. */
-    private void verificarQueExiste(Long inmobiliariaId, SujetoFoto sujeto, Long id) {
+    private void verificarQueExiste(UsuarioActual actor, SujetoFoto sujeto, Long id) {
+        Long inmobiliariaId = actor.inmobiliariaId();
         boolean existe = switch (sujeto) {
             case USUARIO -> usuarios.findByIdAndInmobiliariaId(id, inmobiliariaId).isPresent();
-            case CLIENTE -> clientes.findByIdAndInmobiliariaId(id, inmobiliariaId).isPresent();
+            case CLIENTE -> acceso.buscar(actor, id).isPresent();
             case PROPIETARIO -> propietarios.findByIdAndInmobiliariaId(id, inmobiliariaId).isPresent();
         };
         if (!existe) {

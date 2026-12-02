@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { api, ErrorApi } from '../api/cliente'
 import type { Documento, EstadoDocumental, HipotecaVigente, ItemDocumental, Negocio, Recordatorio } from '../api/tipos'
 import { CierreNegocio } from '../componentes/CierreNegocio'
+import { RetirarAnuncios } from '../componentes/RetirarAnuncios'
 import { useSesion } from '../sesion/Sesion'
 import { Aviso, Campo, claseBotonPrimario, claseBotonSecundario, claseInput } from '../componentes/Formulario'
 import { CotaAvance } from '../componentes/Cota'
@@ -143,6 +144,8 @@ export function NegocioDetalle() {
         </div>
       </header>
       <CierreNegocio negocio={negocio} estado={estado} esAdmin={usuario?.rol === 'ADMIN'} alCambiar={() => void cargar()} />
+      {/* Al vender el inmueble queda fuera de oferta: si sigue anunciado, se avisa aquí mismo. */}
+      <RetirarAnuncios inmuebleId={negocio.inmuebleId} refrescar={negocio.estado} />
       {estado.advertencias.length > 0 && (
         <ul className="mt-4 space-y-2">
           {estado.advertencias.map((a) => <li key={a}><Aviso tipo="info">{a}</Aviso></li>)}

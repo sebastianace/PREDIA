@@ -1,0 +1,80 @@
+# Predia en producción: base de datos, backend y proxy HTTPS. Solo el proxy (80 y 443) se expone a internet.
+#
+#   cp .env.production.example .env.production    (y completa los valores)
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+#
+# Guía completa: docs/DESPLIEGUE.md
+name: predia
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-predia}
+      POSTGRES_USER: ${DB_USER:-predia}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env.production}
+    volumes:
+      - predia-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-predia} -d ${DB_NAME:-predia}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Sin «ports»: la base de datos nunca se publica fuera de la red de Docker.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-predia}
+      DB_USER: ${DB_USER:-predia}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env.production}
+      # Con este perfil Predia se niega a arrancar si quedó alguna configuración de desarrollo (ValidadorProduccion).
+      SPRING_PROFILES_ACTIVE: produccion
+      DEMO_HABILITADA: "false"
+      PREDIA_SWAGGER: "false"
+      PREDIA_URL_PUBLICA: https://${PREDIA_DOMINIO:?Define PREDIA_DOMINIO en .env.production}
+      PREDIA_ADMIN_EMAIL: ${PREDIA_ADMIN_EMAIL:-}
+      PREDIA_ADMIN_NOMBRE: ${PREDIA_ADMIN_NOMBRE:-}
+      PREDIA_INMOBILIARIA_NOMBRE: ${PREDIA_INMOBILIARIA_NOMBRE:-}
+      PREDIA_INMOBILIARIA_NIT: ${PREDIA_INMOBILIARIA_NIT:-}
+      PREDIA_INMOBILIARIA_CIUDAD: ${PREDIA_INMOBILIARIA_CIUDAD:-Bucaramanga}
+      PREDIA_IA_PROVEEDOR: ${PREDIA_IA_PROVEEDOR:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-5.4-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      MAIL_HOST: ${MAIL_HOST:?Define MAIL_HOST (el servidor SMTP) en .env.production}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USUARIO: ${MAIL_USUARIO:-}
+      MAIL_CLAVE: ${MAIL_CLAVE:-}
+      MAIL_AUTENTICAR: ${MAIL_AUTENTICAR:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      PREDIA_CORREO_REMITENTE: ${PREDIA_CORREO_REMITENTE:?Define PREDIA_CORREO_REMITENTE en .env.production}
+    # Sin «ports»: solo el proxy lo alcanza, por la red interna.
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      PREDIA_DOMINIO: ${PREDIA_DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-datos:/data
+      - caddy-config:/config
+
+volumes:
+  predia-pgdata:
+  caddy-datos:
+  caddy-config:

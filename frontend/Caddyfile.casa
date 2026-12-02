@@ -1,0 +1,29 @@
+# Predia en casa: se usa dentro de la red Wi-Fi, sin dominio ni certificado (docs/INSTALACION_EN_CASA.md).
+# Sin HTTPS a propósito: un certificado público necesita un dominio y abrir la casa a internet; aquí no se hace ninguna de las dos cosas.
+{
+	auto_https off
+}
+
+:80 {
+	encode gzip
+
+	handle /api/* {
+		request_body {
+			# Coincide con spring.servlet.multipart.max-request-size (los PDF pueden pesar hasta 20 MB).
+			max_size 21MB
+		}
+		reverse_proxy app:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

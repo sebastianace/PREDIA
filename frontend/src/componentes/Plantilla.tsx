@@ -1,18 +1,23 @@
 import { Avatar } from './Avatar'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { api } from '../api/cliente'
+import type { Bandeja, ExtrasInventario, FirmasProximas } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
 import { AvisoIa } from './AvisoIa'
 import { Terreno } from './Terreno'
+import { LogoMarca } from './LogoMarca'
 import { Icono, type NombreIcono } from './Iconos'
 
 // En escritorio van todas en la barra lateral; en celular, las principales abajo y el resto en "Más".
 const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: boolean; soloAdmin?: boolean }[] = [
   { ruta: '/', nombre: 'Inicio', icono: 'inicio', principal: true },
+  { ruta: '/seguimiento', nombre: 'Seguimiento', icono: 'telefono', principal: true },
   { ruta: '/negocios', nombre: 'Negocios', icono: 'negocios', principal: true },
+  { ruta: '/firmas', nombre: 'Firmas', icono: 'reloj', principal: false },
   { ruta: '/inventario', nombre: 'Inventario', icono: 'inventario', principal: true },
-  { ruta: '/asistente', nombre: 'Asistente', icono: 'asistente', principal: true },
   { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', principal: false },
+  { ruta: '/asistente', nombre: 'Asistente', icono: 'asistente', principal: false },
   { ruta: '/reduccion', nombre: 'Reducción', icono: 'reduccion', principal: false },
   { ruta: '/recordatorios', nombre: 'Recordatorios', icono: 'recordatorios', principal: false },
   { ruta: '/expedientes', nombre: 'Expedientes', icono: 'expediente', principal: false },
@@ -20,6 +25,8 @@ const todas: { ruta: string; nombre: string; icono: NombreIcono; principal: bool
   { ruta: '/requisitos', nombre: 'Requisitos', icono: 'requisitos', principal: false },
   { ruta: '/equipo', nombre: 'Equipo', icono: 'barras', principal: false, soloAdmin: true },
   { ruta: '/usuarios', nombre: 'Usuarios', icono: 'clientes', principal: false, soloAdmin: true },
+  { ruta: '/ajustes', nombre: 'Ajustes', icono: 'escudo', principal: false, soloAdmin: true },
+  { ruta: '/marca', nombre: 'Marca', icono: 'chispa', principal: false, soloAdmin: true },
   { ruta: '/perfil', nombre: 'Mi perfil', icono: 'usuario', principal: false },
 ]
 
@@ -31,6 +38,17 @@ export function Plantilla() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [masAbierto, setMasAbierto] = useState(false)
   const { pathname } = useLocation()
+  // Cuántos clientes esperan un mensaje hoy: se vuelve a consultar al cambiar de pantalla (p. ej. tras registrar un contacto).
+  const [pendientes, setPendientes] = useState(0)
+  // Y cuántas firmas cercanas tienen documentos por resolver.
+  const [firmasEnRiesgo, setFirmasEnRiesgo] = useState(0)
+  // Y cuántos anuncios hay que retirar o corregir.
+  const [anunciosPorCorregir, setAnunciosPorCorregir] = useState(0)
+  useEffect(() => {
+    api<Bandeja>('/seguimiento/hoy').then((b) => setPendientes(b.pendientes.length)).catch(() => setPendientes(0))
+    api<FirmasProximas>('/firmas-proximas').then((f) => setFirmasEnRiesgo(f.requierenAtencion)).catch(() => setFirmasEnRiesgo(0))
+    api<ExtrasInventario>('/inventario/extras').then((e) => setAnunciosPorCorregir(e.resumen.paraRetirar + e.resumen.precioViejo)).catch(() => setAnunciosPorCorregir(0))
+  }, [pathname])
   const secundariaActiva = secciones.some((x) => !x.principal && pathname.startsWith(x.ruta))
   useEffect(() => { setMasAbierto(false) }, [pathname])
 
@@ -39,8 +57,8 @@ export function Plantilla() {
       {/* Barra lateral en escritorio */}
       <aside className="sticky top-0 isolate hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-prusia text-white md:flex">
         <Terreno semilla={959} ancho={400} alto={900} niveles={12} className="absolute inset-0 -z-10 size-full text-trazo opacity-[0.22]" />
-        <div className="ancha px-7 pb-8 pt-8 text-2xl font-bold tracking-tight">Predia</div>
-        <nav className="flex flex-1 flex-col gap-0.5 px-4" aria-label="Secciones">
+        <div className="px-7 pb-8 pt-8"><LogoMarca sobre="oscuro" altura={44} /></div>
+        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-4" aria-label="Secciones">
           {secciones.map((s) => (
             <NavLink key={s.ruta} to={s.ruta} end={s.ruta === '/'}
               className={({ isActive }) =>
@@ -49,6 +67,15 @@ export function Plantilla() {
                     : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               <Icono nombre={s.icono} />
               {s.nombre}
+              {s.ruta === '/inventario' && anunciosPorCorregir > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${anunciosPorCorregir} anuncios por corregir`}>{anunciosPorCorregir}</span>
+              )}
+              {s.ruta === '/firmas' && firmasEnRiesgo > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${firmasEnRiesgo} firmas con documentos por resolver`}>{firmasEnRiesgo}</span>
+              )}
+              {s.ruta === '/seguimiento' && pendientes > 0 && (
+                <span className="cifra ml-auto rounded-full bg-sello px-2 py-px text-xs font-semibold text-white" aria-label={`${pendientes} clientes por escribir`}>{pendientes}</span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -68,7 +95,7 @@ export function Plantilla() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Encabezado en celular */}
         <header className="sticky top-0 z-20 flex items-center justify-between bg-prusia px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white md:hidden">
-          <span className="ancha text-xl font-bold tracking-tight">Predia</span>
+          <LogoMarca sobre="oscuro" altura={32} />
           <div className="relative">
             <button onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto} aria-label="Tu cuenta"
               className="rounded-full">
@@ -115,7 +142,12 @@ export function Plantilla() {
               `relative flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-xs ${
                 isActive ? 'font-semibold text-tinta before:absolute before:inset-x-8 before:top-0 before:h-[3px] before:rounded-b before:bg-cobalto'
                   : 'text-niebla'}`}>
-            <Icono nombre={x.icono} className="size-6" />
+            <span className="relative">
+              <Icono nombre={x.icono} className="size-6" />
+              {x.ruta === '/seguimiento' && pendientes > 0 && (
+                <span className="cifra absolute -right-2.5 -top-1.5 rounded-full bg-sello px-1.5 text-[10px] font-semibold leading-4 text-white" aria-label={`${pendientes} clientes por escribir`}>{pendientes}</span>
+              )}
+            </span>
             {x.nombre}
           </NavLink>
         ))}

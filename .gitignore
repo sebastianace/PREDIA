@@ -10,9 +10,13 @@ target/
 .vscode/
 .DS_Store
 
-# Secretos
+# Secretos: ninguna configuración con claves, y ningún respaldo (tiene datos personales de clientes), se sube
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.env.local
+respaldos/
 
 # Archivos temporales de indexación (nunca deben subirse)
 tmp/

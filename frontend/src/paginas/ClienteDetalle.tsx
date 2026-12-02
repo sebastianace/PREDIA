@@ -5,6 +5,8 @@ import type { Cliente, CompartidoConCliente, PresupuestoCliente, RespuestaBusque
 import { Avatar } from '../componentes/Avatar'
 import { CifraAcotada } from '../componentes/Cota'
 import { AccesoPortalPropietario } from '../componentes/AccesoPortalPropietario'
+import { SeguimientoCliente } from '../componentes/SeguimientoCliente'
+import { AsesorResponsable } from '../componentes/AsesorResponsable'
 import { Terreno } from '../componentes/Terreno'
 import { Aviso, Campo, claseBotonPrimario, claseBotonSecundario, claseInput } from '../componentes/Formulario'
 import { formatoFechaHora, formatoPesos, formatoPorcentaje, formatoTasaEa } from '../formato'
@@ -128,6 +130,12 @@ export function ClienteDetalle() {
       </dl>
       {cliente.preferencias && <p className="mt-4 text-grafito">{cliente.preferencias}</p>}
       <p className="mt-3 text-xs text-niebla">Autorización de datos registrada el {formatoFechaHora(cliente.autorizacionFecha)}</p>
+      <AsesorResponsable cliente={cliente} onCambio={setCliente} />
+
+      <section className="mt-10" aria-labelledby="titulo-seguimiento">
+        <h2 id="titulo-seguimiento" className="mb-3 text-lg font-semibold">Seguimiento</h2>
+        <SeguimientoCliente clienteId={cliente.id} />
+      </section>
 
       <section className="mt-10" aria-labelledby="titulo-presupuesto">
         <h2 id="titulo-presupuesto" className="text-lg font-semibold">Presupuesto de compra</h2>

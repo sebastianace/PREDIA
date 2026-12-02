@@ -5,8 +5,7 @@ import co.predia.inmobiliaria.ParametrosInmobiliariaRepository;
 import co.predia.inmobiliaria.Rol;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import co.predia.marca.EnviadorCorreo;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -30,13 +29,13 @@ public class CorreoInvitaciones {
     public record Correo(String para, String asunto, String cuerpo) {
     }
 
-    private final JavaMailSender correo;
+    private final EnviadorCorreo enviador;
     private final ParametrosInmobiliariaRepository parametros;
     private final PropiedadesUsuarios propiedades;
 
-    public CorreoInvitaciones(JavaMailSender correo, ParametrosInmobiliariaRepository parametros,
+    public CorreoInvitaciones(EnviadorCorreo enviador, ParametrosInmobiliariaRepository parametros,
                               PropiedadesUsuarios propiedades) {
-        this.correo = correo;
+        this.enviador = enviador;
         this.parametros = parametros;
         this.propiedades = propiedades;
     }
@@ -117,15 +116,7 @@ public class CorreoInvitaciones {
         try {
             String remitente = parametros.findById(inmobiliariaId).map(ParametrosInmobiliaria::getEmailRemitente)
                     .filter(r -> r != null && !r.isBlank()).orElse(propiedades.remitente());
-            SimpleMailMessage m = new SimpleMailMessage();
-            m.setFrom(remitente);
-            if (responderA != null) {
-                m.setReplyTo(responderA);
-            }
-            m.setTo(c.para());
-            m.setSubject(c.asunto());
-            m.setText(c.cuerpo());
-            correo.send(m);
+            enviador.enviar(inmobiliariaId, new EnviadorCorreo.Mensaje(remitente, responderA, c.para(), c.asunto(), c.cuerpo()));
             return true;
         } catch (RuntimeException e) {
             log.warn("No se pudo enviar la invitación: {}", e.getClass().getSimpleName());
