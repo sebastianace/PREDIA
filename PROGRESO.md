@@ -1,5 +1,17 @@
 # Progreso de Predia
 
+## Negocios más simples y documentos a la medida (rama `feature/negocios-y-requisitos`, 02/12/2026)
+
+Pedido de Helen tras ver Predia funcionando. Boceto aprobado antes de programar. Decisiones: «Eliminar» **oculta** (no borra) y cada asesor ve solo sus negocios **de forma fija**.
+
+- **Negocios:** solo dos cifras, **Abiertos** y **Cerrados** (firmados y cancelados); se quitaron «Por resolver» y «Próxima firma», que no se entendían con varios negocios.
+- **Eliminar un negocio cerrado o cancelado** (`DELETE /api/negocios/{id}`, con confirmación en pantalla): se oculta de las listas pero se conserva (V18 `archivado_en`), así la venta sigue contando en el rendimiento del equipo. Solo el administrador ve los eliminados (**Ver negocios eliminados**) y los recupera (`POST /api/negocios/{id}/restaurar`, solo ADMIN en `ConfiguracionSeguridad`). Un negocio abierto no se puede eliminar.
+- **Cada asesor ve solo sus negocios** (regla única `AccesoNegocios`, como `AccesoClientes`): lista, detalle, estado documental, recordatorios (bandeja, edición, aprobación), subida de documentos al negocio y el asistente. Uno ajeno responde «no existe». El administrador ve todos. `ReglaDeAccesoANegociosTest` lee el código y falla si alguien lee negocios por otro camino.
+- **Documentos por negocio** (V18 `requisito_negocio.excluido`, `requisito_catalogo.negocio_id`): en cada negocio abierto el administrador o su asesor puede **quitar** un documento (no se pide ni cuenta para «listo para firmar»; se puede volver a agregar) y **agregar** uno de los quitados o uno escrito a mano con vencimiento opcional (vale solo para ese negocio y se borra al quitarlo). El catálogo general sigue siendo del administrador (**Requisitos**) para lo que se pide por defecto a los negocios nuevos.
+- **Entrega vacía:** sin cambios de código: la instalación en casa ya nace sin demo, con la administradora como único usuario (ver `docs/INSTALACION_EN_CASA.md`).
+- **Pruebas:** suite completa en el Mac de Sebastián (Java 21, Docker): **503 pruebas, 0 fallos, 0 errores**, 18 migraciones. Nuevas: `AccesoNegociosTest`, `ReglaDeAccesoANegociosTest` y `NegociosApiTest` (7: visibilidad, 404 por todos los caminos, eliminar/recuperar, quitar/agregar/escribir documentos y sus validaciones). **Verificado:** las dos pantallas en un navegador con la API simulada.
+- **Lo que encontró la primera corrida (y ya está corregido):** (1) un **error real mío**: el portal del propietario dejó de poder subir documentos, porque el servicio de carga consultaba `AccesoNegocios`, que no conocía el rol PROPIETARIO; ahora un propietario ve únicamente los negocios donde es el vendedor. (2) Una prueba esperaba 403 cuando un asesor ajeno cierra el negocio de otro; ahora responde 404 («no existe»), que es lo pedido.
+
 ## Primera corrida real de la suite completa ✅ (30/11/2026)
 
 Corrida en el Mac de Sebastián (macOS, Java 21, Docker, PostgreSQL 16 real) sobre la rama del PR #28: **488 pruebas, 0 fallos, 0 errores**, con las **17 migraciones** validadas por Hibernate. Es la primera vez que las pruebas de integración de V12–V17 se ejecutan de verdad. Lo que encontró (y que la validación sin Docker no podía ver):

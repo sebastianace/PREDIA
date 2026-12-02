@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api/cliente'
+import { api, ErrorApi } from '../api/cliente'
 import type { Negocio } from '../api/tipos'
 import { Avatar } from '../componentes/Avatar'
 import { CotaPorcentaje } from '../componentes/Cota'
-import { claseBotonPrimario } from '../componentes/Formulario'
+import { claseBotonPrimario, claseBotonSecundario } from '../componentes/Formulario'
 import { Icono } from '../componentes/Iconos'
 import { Semaforo } from '../componentes/Semaforo'
 import { Terreno } from '../componentes/Terreno'
-import { aFecha, formatoFecha } from '../formato'
+import { formatoFecha } from '../formato'
+import { useSesion } from '../sesion/Sesion'
 
 const nombreEstado = { FIRMADO: 'Firmado', CANCELADO: 'Cancelado' } as const
 
@@ -25,16 +26,34 @@ function Resumen({ etiqueta, valor, tono = 'papel', alerta = false }: { etiqueta
 }
 
 export function Negocios() {
+  const { usuario } = useSesion()
+  const esAdmin = usuario?.rol === 'ADMIN'
   const [negocios, setNegocios] = useState<Negocio[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [verEliminados, setVerEliminados] = useState(false)
+  const [confirmando, setConfirmando] = useState<number | null>(null)
+  const [trabajando, setTrabajando] = useState(false)
 
-  useEffect(() => {
-    api<Negocio[]>('/negocios').then(setNegocios).catch((e) => setError(e.message))
-  }, [])
+  const cargar = (eliminados: boolean) => {
+    setNegocios(null)
+    api<Negocio[]>(eliminados ? '/negocios?eliminados=true' : '/negocios').then(setNegocios).catch((e) => setError(e.message))
+  }
+  useEffect(() => { cargar(verEliminados) }, [verEliminados])
 
   const abiertos = negocios?.filter((n) => n.estado === 'ABIERTO') ?? []
-  const porResolver = abiertos.reduce((suma, n) => suma + n.faltan, 0)
-  const firmas = abiertos.map((n) => n.fechaFirmaTentativa).filter((f): f is string => f != null).sort()
+  const cerrados = negocios?.filter((n) => n.estado !== 'ABIERTO') ?? []
+
+  const accion = async (metodo: 'DELETE' | 'POST', ruta: string) => {
+    setTrabajando(true)
+    setError(null)
+    try {
+      await api<Negocio>(ruta, { method: metodo })
+      setConfirmando(null)
+      cargar(verEliminados)
+    } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo completar la acción. Intenta de nuevo.')
+    } finally { setTrabajando(false) }
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -49,11 +68,19 @@ export function Negocios() {
       {error && <p role="alert" className="mt-6 border-l-2 border-red-600 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
       {!negocios && !error && <p className="mt-6 text-niebla">Cargando…</p>}
 
-      {negocios && negocios.length > 0 && (
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+      {negocios && !verEliminados && (negocios.length > 0) && (
+        <div className="mt-6 grid max-w-md grid-cols-2 gap-2 sm:gap-3">
           <Resumen tono="azul" etiqueta="Abiertos" valor={String(abiertos.length)} />
-          <Resumen etiqueta="Por resolver" valor={String(porResolver)} alerta={porResolver > 0} />
-          <Resumen etiqueta="Próxima firma" valor={firmas.length > 0 ? aFecha(firmas[0]).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '') : '—'} />
+          <Resumen etiqueta="Cerrados" valor={String(cerrados.length)} />
+        </div>
+      )}
+
+      {esAdmin && (
+        <div className="mt-4">
+          <button type="button" onClick={() => { setError(null); setVerEliminados((v) => !v) }} className="text-sm font-medium text-cobalto hover:underline">
+            {verEliminados ? '← Volver a los negocios' : 'Ver negocios eliminados'}
+          </button>
+          {verEliminados && <p className="mt-1 text-sm text-niebla">Los eliminados no se ven en las listas, pero siguen contando en el rendimiento del equipo. Puedes recuperarlos.</p>}
         </div>
       )}
 
@@ -101,11 +128,35 @@ export function Negocios() {
                 </p>
               </div>
             </Link>
+            {n.eliminado && esAdmin && (
+              <div className="mt-2 flex justify-end">
+                <button type="button" disabled={trabajando} onClick={() => void accion('POST', `/negocios/${n.id}/restaurar`)} className={claseBotonSecundario}>Recuperar negocio</button>
+              </div>
+            )}
+            {n.puedeEliminar && (
+              <div className="mt-2">
+                {confirmando === n.id ? (
+                  <div role="alertdialog" aria-label="Confirmar eliminar negocio" className="rounded-panel border border-linea bg-white p-4">
+                    <p className="text-sm font-medium text-tinta">¿Eliminar este negocio?</p>
+                    <p className="mt-1 text-sm text-niebla">«{n.inmuebleTitulo}» dejará de verse en tu lista. La venta, si la hubo, sigue contando en el rendimiento.</p>
+                    <div className="mt-3 flex flex-wrap justify-end gap-2">
+                      <button type="button" onClick={() => setConfirmando(null)} className={claseBotonSecundario}>Cancelar</button>
+                      <button type="button" disabled={trabajando} onClick={() => void accion('DELETE', `/negocios/${n.id}`)}
+                        className="inline-flex min-h-11 items-center justify-center rounded-control bg-sello px-4 text-sm font-semibold text-white disabled:opacity-60">Eliminar negocio</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-end">
+                    <button type="button" onClick={() => setConfirmando(n.id)} className="text-sm font-medium text-sello hover:underline">Eliminar</button>
+                  </div>
+                )}
+              </div>
+            )}
           </li>
         ))}
         {negocios && negocios.length === 0 && (
           <li className="rounded-panel border border-dashed border-linea bg-white px-5 py-8 text-sm text-niebla">
-            Todavía no hay negocios. Abre uno cuando un propietario te encargue vender su inmueble.
+            {verEliminados ? 'No hay negocios eliminados.' : 'Todavía no hay negocios. Abre uno cuando un propietario te encargue vender su inmueble.'}
           </li>
         )}
       </ul>

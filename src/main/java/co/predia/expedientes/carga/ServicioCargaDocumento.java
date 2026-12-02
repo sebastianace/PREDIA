@@ -51,19 +51,19 @@ public class ServicioCargaDocumento {
     private final InmuebleRepository inmuebles;
     private final ExtractorPdf extractorPdf;
     private final RegistroDocumentoTrabajo registro;
-    private final NegocioRepository negocios;
+    private final co.predia.cierre.negocio.AccesoNegocios accesoNegocios;
     private final ApplicationEventPublisher eventos;
     private final EscanerArchivos escaner;
     private final InspectorPdf inspector;
 
     public ServicioCargaDocumento(PropiedadesExpedientes propiedades, DocumentoRepository documentos,
                                   InmuebleRepository inmuebles, ExtractorPdf extractorPdf,
-                                  RegistroDocumentoTrabajo registro, NegocioRepository negocios,
+                                  RegistroDocumentoTrabajo registro, co.predia.cierre.negocio.AccesoNegocios accesoNegocios,
                                   ApplicationEventPublisher eventos, EscanerArchivos escaner,
                                   InspectorPdf inspector) {
         this.escaner = escaner;
         this.inspector = inspector;
-        this.negocios = negocios;
+        this.accesoNegocios = accesoNegocios;
         this.eventos = eventos;
         this.propiedades = propiedades;
         this.documentos = documentos;
@@ -78,7 +78,7 @@ public class ServicioCargaDocumento {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Inmueble", inmuebleId));
         if (negocioId != null) {
             // Un documento solo se asocia a un negocio de la propia inmobiliaria y de ese mismo inmueble.
-            negocios.findByIdAndInmobiliariaId(negocioId, usuario.inmobiliariaId())
+            accesoNegocios.buscar(usuario, negocioId)
                     .filter(n -> n.getInmuebleId().equals(inmuebleId))
                     .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
         }

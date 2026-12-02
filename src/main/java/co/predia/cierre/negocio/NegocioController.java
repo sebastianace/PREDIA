@@ -22,6 +22,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,7 +42,7 @@ import java.util.List;
 @Tag(name = "Cierre del negocio")
 public class NegocioController {
 
-    private final NegocioRepository negocios;
+    private final AccesoNegocios acceso;
     private final NegocioService servicio;
     private final ServicioEstadoDocumental estadoDocumental;
     private final InmuebleRepository inmuebles;
@@ -52,14 +53,14 @@ public class NegocioController {
     private final FotoPerfilRepositorio fotos;
     private final ServicioCierreNegocio cierre;
 
-    public NegocioController(NegocioRepository negocios, NegocioService servicio,
+    public NegocioController(AccesoNegocios acceso, NegocioService servicio,
                              ServicioEstadoDocumental estadoDocumental, InmuebleRepository inmuebles,
                              PropietarioRepository propietarios, ClienteRepository clientes,
                              UsuarioRepository usuarios, SesionActual sesion, FotoPerfilRepositorio fotos,
                              ServicioCierreNegocio cierre) {
         this.cierre = cierre;
+        this.acceso = acceso;
         this.fotos = fotos;
-        this.negocios = negocios;
         this.servicio = servicio;
         this.estadoDocumental = estadoDocumental;
         this.inmuebles = inmuebles;
@@ -70,12 +71,11 @@ public class NegocioController {
     }
 
     @GetMapping
-    @Operation(summary = "Lista los negocios con su semáforo: 'Listo para firmar' o 'Faltan X documentos'")
-    public List<NegocioDto> listar(@RequestParam(required = false) EstadoNegocio estado) {
-        Long tenant = sesion.inmobiliariaId();
-        List<Negocio> lista = estado == null ? negocios.findByInmobiliariaIdOrderByCreadoEnDesc(tenant)
-                : negocios.findByInmobiliariaIdAndEstadoOrderByCreadoEnDesc(tenant, estado);
-        return lista.stream().map(this::dto).toList();
+    @Operation(summary = "Lista los negocios con su semáforo. Un asesor ve solo los suyos; el administrador, todos. "
+            + "Con eliminados=true (solo administrador) lista los eliminados")
+    public List<NegocioDto> listar(@RequestParam(required = false) EstadoNegocio estado,
+                                   @RequestParam(defaultValue = "false") boolean eliminados) {
+        return acceso.listar(sesion.usuario(), estado, eliminados).stream().map(this::dto).toList();
     }
 
     @GetMapping("/{id}")
@@ -114,6 +114,40 @@ public class NegocioController {
         return estadoDocumental.calcular(buscar(id));
     }
 
+    @DeleteMapping("/{id}")
+    @Operation(summary = "«Eliminar» un negocio cerrado o cancelado: se oculta de las listas, pero se conserva (la venta "
+            + "sigue contando en el rendimiento) y un administrador puede recuperarlo")
+    public NegocioDto eliminar(@PathVariable Long id) {
+        return dto(servicio.eliminar(sesion.usuario(), id));
+    }
+
+    @PostMapping("/{id}/restaurar")
+    @Operation(summary = "Recupera un negocio eliminado (solo administrador)")
+    public NegocioDto restaurar(@PathVariable Long id) {
+        return dto(servicio.restaurar(sesion.usuario(), id));
+    }
+
+    @PostMapping("/{id}/requisitos")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Agrega un documento a este negocio: uno de la lista que se había quitado, o uno nuevo escrito a mano")
+    public EstadoDocumental agregarRequisito(@PathVariable Long id, @Valid @RequestBody SolicitudRequisito s) {
+        servicio.agregarRequisito(sesion.usuario(), id, s.requisitoId(), s.nombre(), s.vigenciaDias());
+        return estadoDocumental.calcular(buscar(id));
+    }
+
+    @DeleteMapping("/{id}/requisitos/{requisitoNegocioId}")
+    @Operation(summary = "Quita un documento de este negocio: deja de pedirse y de contar para «listo para firmar»")
+    public EstadoDocumental quitarRequisito(@PathVariable Long id, @PathVariable Long requisitoNegocioId) {
+        servicio.quitarRequisito(sesion.usuario(), id, requisitoNegocioId);
+        return estadoDocumental.calcular(buscar(id));
+    }
+
+    @GetMapping("/{id}/requisitos/quitados")
+    @Operation(summary = "Los documentos del catálogo que se quitaron de este negocio y se pueden volver a agregar")
+    public List<NegocioService.DocumentoQuitado> quitados(@PathVariable Long id) {
+        return servicio.quitados(sesion.usuario(), id);
+    }
+
     @PostMapping("/{id}/cerrar")
     @Operation(summary = "Cierra el negocio: la venta se firmó. Lo confirma el asesor del negocio (o un administrador); "
             + "exige la lista de documentos completa y deja el inmueble como vendido")
@@ -128,8 +162,7 @@ public class NegocioController {
     }
 
     private Negocio buscar(Long id) {
-        return negocios.findByIdAndInmobiliariaId(id, sesion.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", id));
+        return acceso.obtener(sesion.usuario(), id);
     }
 
     private NegocioDto dto(Negocio n) {
@@ -151,7 +184,8 @@ public class NegocioController {
                 fotos.version(n.getInmobiliariaId(), SujetoFoto.USUARIO, n.getAsesorId()).orElse(null),
                 n.getFirmadoEn(), n.getValorCierre(), n.getNotaCierre(), inmueble.getPrecioVenta(),
                 n.getEstado() == EstadoNegocio.ABIERTO && (sesion.usuario().esAdmin()
-                        || n.getAsesorId().equals(sesion.usuario().id())));
+                        || n.getAsesorId().equals(sesion.usuario().id())),
+                n.isArchivado(), n.getEstado() != EstadoNegocio.ABIERTO && !n.isArchivado());
     }
 
     public record SolicitudNegocio(Long inmuebleId, @NotNull Long propietarioId, Long clienteCompradorId,
@@ -181,6 +215,9 @@ public class NegocioController {
                              boolean listoParaFirmar, String semaforo, int faltan, int porcentajeAvance,
                              String propietarioFotoVersion, String clienteCompradorFotoVersion, String asesorFotoVersion,
                              Instant firmadoEn, BigDecimal valorCierre, String notaCierre, BigDecimal precioPublicado,
-                             boolean puedeCerrar) {
+                             boolean puedeCerrar, boolean eliminado, boolean puedeEliminar) {
+    }
+
+    public record SolicitudRequisito(Long requisitoId, @Size(max = 200) String nombre, Integer vigenciaDias) {
     }
 }

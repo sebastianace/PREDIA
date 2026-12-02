@@ -308,7 +308,7 @@ public class HerramientasPredia {
             @ToolParam(description = "Id del negocio, o el nombre del inmueble (o del propietario), "
                     + "p. ej. 'Apto 1102 Cañaveral'") String negocio) {
         return ejecutar("estadoDocumentalNegocio", () -> {
-            Negocio n = servicios.resolvedor().negocio(usuario.inmobiliariaId(), negocio);
+            Negocio n = servicios.resolvedor().negocio(usuario, negocio);
             EstadoDocumental estado = servicios.estadoDocumental().calcular(n);
 
             Map<String, Object> salida = new LinkedHashMap<>();
@@ -348,7 +348,7 @@ public class HerramientasPredia {
     public Map<String, Object> redactarRecordatorioPropietario(
             @ToolParam(description = "Id del negocio, o el nombre del inmueble, p. ej. 'Apto 1102 Cañaveral'") String negocio) {
         return ejecutar("redactarRecordatorioPropietario", () -> {
-            Negocio n = servicios.resolvedor().negocio(usuario.inmobiliariaId(), negocio);
+            Negocio n = servicios.resolvedor().negocio(usuario, negocio);
             Recordatorio r = servicios.recordatorios().generar(n);
             registro.recordatorioCreado(r.getId());
 

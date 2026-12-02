@@ -30,15 +30,16 @@ public class ResolvedorEntidades {
     private final ClienteRepository clientes;
     private final AccesoClientes acceso;
     private final InmuebleRepository inmuebles;
-    private final NegocioRepository negocios;
+    private final co.predia.cierre.negocio.AccesoNegocios accesoNegocios;
     private final PropietarioRepository propietarios;
 
-    public ResolvedorEntidades(ClienteRepository clientes, InmuebleRepository inmuebles, NegocioRepository negocios,
+    public ResolvedorEntidades(ClienteRepository clientes, InmuebleRepository inmuebles,
+                               co.predia.cierre.negocio.AccesoNegocios accesoNegocios,
                                PropietarioRepository propietarios, AccesoClientes acceso) {
         this.clientes = clientes;
         this.acceso = acceso;
         this.inmuebles = inmuebles;
-        this.negocios = negocios;
+        this.accesoNegocios = accesoNegocios;
         this.propietarios = propietarios;
     }
 
@@ -71,9 +72,10 @@ public class ResolvedorEntidades {
 
     /** Un negocio por su id, o por el nombre del inmueble (o del propietario); entre varios, prefiere el abierto. */
     @Transactional(readOnly = true)
-    public Negocio negocio(Long tenant, String referencia) {
+    public Negocio negocio(UsuarioActual usuario, String referencia) {
+        Long tenant = usuario.inmobiliariaId();
         if (Texto.esNumero(referencia)) {
-            var porId = negocios.findByIdAndInmobiliariaId(Long.valueOf(referencia.strip()), tenant);
+            var porId = accesoNegocios.buscar(usuario, Long.valueOf(referencia.strip()));
             if (porId.isPresent()) {
                 return porId.get();
             }
@@ -82,7 +84,7 @@ public class ResolvedorEntidades {
                 .collect(Collectors.toMap(Inmueble::getId, Function.identity()));
         Map<Long, Propietario> dePropietarios = propietarios.findByInmobiliariaIdOrderByNombreAsc(tenant).stream()
                 .collect(Collectors.toMap(Propietario::getId, Function.identity()));
-        List<Negocio> todos = negocios.findByInmobiliariaIdOrderByCreadoEnDesc(tenant);
+        List<Negocio> todos = accesoNegocios.listar(usuario, null, false);
 
         Function<Negocio, String> haystack = n -> {
             Inmueble i = deInmuebles.get(n.getInmuebleId());

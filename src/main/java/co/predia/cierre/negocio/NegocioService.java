@@ -19,12 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Crea los negocios con su lista de requisitos y registra lo que hace el asesor sobre cada uno. */
 @Service
 public class NegocioService {
 
     private final NegocioRepository negocios;
+    private final AccesoNegocios accesoNegocios;
     private final InmuebleRepository inmuebles;
     private final PropietarioRepository propietarios;
     private final ClienteRepository clientes;
@@ -39,8 +41,9 @@ public class NegocioService {
                           PropietarioRepository propietarios, ClienteRepository clientes,
                           RequisitoNegocioRepository requisitosNegocio, RequisitoCatalogoRepository catalogo,
                           CatalogoService catalogoService, DocumentoRepository documentos, Clock reloj,
-                          AccesoClientes acceso) {
+                          AccesoClientes acceso, AccesoNegocios accesoNegocios) {
         this.acceso = acceso;
+        this.accesoNegocios = accesoNegocios;
         this.negocios = negocios;
         this.inmuebles = inmuebles;
         this.propietarios = propietarios;
@@ -88,8 +91,7 @@ public class NegocioService {
     @Transactional
     public Negocio actualizar(UsuarioActual usuario, Long negocioId, Datos d) {
         Long tenant = usuario.inmobiliariaId();
-        Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, tenant)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
         validarParticipantes(usuario, d);
         EstadoNegocio estadoActual = negocio.getEstado();
         EstadoNegocio nuevo = d.estado() == null ? estadoActual : d.estado();
@@ -112,8 +114,7 @@ public class NegocioService {
     public void aplicarAccion(UsuarioActual usuario, Long negocioId, Long requisitoNegocioId, AccionRequisito accion,
                               LocalDate fechaExpedicion, Long documentoId, String nota) {
         Long tenant = usuario.inmobiliariaId();
-        Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, tenant)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
         RequisitoNegocio fila = requisitosNegocio.findByIdAndNegocioIdAndInmobiliariaId(requisitoNegocioId,
                         negocioId, tenant)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Requisito del negocio", requisitoNegocioId));
@@ -124,6 +125,110 @@ public class NegocioService {
             case REABRIR -> fila.reabrir();
         }
         requisitosNegocio.save(fila);
+    }
+
+    // ---------- Eliminar (ocultar) un negocio cerrado o cancelado ----------
+
+    /** «Eliminar»: solo un negocio cerrado o cancelado; se oculta de las listas pero se conserva (y la venta sigue contando). */
+    @Transactional
+    public Negocio eliminar(UsuarioActual usuario, Long negocioId) {
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
+        if (negocio.getEstado() == EstadoNegocio.ABIERTO) {
+            throw new ReglaNegocioException("Solo se puede eliminar un negocio cerrado o cancelado. Si no va a seguir, "
+                    + "cancélalo primero.");
+        }
+        if (!negocio.isArchivado()) {
+            negocio.archivar(usuario.id(), java.time.Instant.now(reloj));
+            negocios.save(negocio);
+        }
+        return negocio;
+    }
+
+    /** Solo el administrador recupera un negocio eliminado. */
+    @Transactional
+    public Negocio restaurar(UsuarioActual usuario, Long negocioId) {
+        if (!usuario.esAdmin()) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo un administrador recupera negocios.");
+        }
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
+        negocio.restaurar();
+        return negocios.save(negocio);
+    }
+
+    // ---------- Qué documentos se piden en este negocio ----------
+
+    public record DocumentoQuitado(Long requisitoId, String nombre) {
+    }
+
+    /** Quita un documento de este negocio: no se pide ni cuenta para «listo para firmar». Uno escrito a mano se borra. */
+    @Transactional
+    public void quitarRequisito(UsuarioActual usuario, Long negocioId, Long requisitoNegocioId) {
+        Negocio negocio = negocioAbierto(usuario, negocioId);
+        RequisitoNegocio fila = requisitosNegocio.findByIdAndNegocioIdAndInmobiliariaId(requisitoNegocioId, negocioId,
+                        usuario.inmobiliariaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Requisito del negocio", requisitoNegocioId));
+        RequisitoCatalogo requisito = catalogo.findByIdAndInmobiliariaId(fila.getRequisitoId(), usuario.inmobiliariaId())
+                .orElseThrow();
+        if (requisito.getNegocioId() != null) {
+            requisitosNegocio.delete(fila);
+            catalogo.delete(requisito);
+        } else {
+            fila.excluir();
+            requisitosNegocio.save(fila);
+        }
+    }
+
+    /**
+     * Agrega un documento al negocio: uno del catálogo que se había quitado ({@code requisitoId}) o uno nuevo escrito a
+     * mano ({@code nombre}, con vigencia opcional en días). Un documento escrito a mano vale solo para este negocio.
+     */
+    @Transactional
+    public void agregarRequisito(UsuarioActual usuario, Long negocioId, Long requisitoId, String nombre,
+                                 Integer vigenciaDias) {
+        Negocio negocio = negocioAbierto(usuario, negocioId);
+        Long tenant = usuario.inmobiliariaId();
+        if (requisitoId != null) {
+            RequisitoCatalogo r = catalogo.findByIdAndInmobiliariaId(requisitoId, tenant)
+                    .filter(c -> c.getNegocioId() == null || c.getNegocioId().equals(negocioId))
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Requisito", requisitoId));
+            RequisitoNegocio fila = requisitosNegocio.findByNegocioIdAndRequisitoId(negocioId, r.getId())
+                    .orElseGet(() -> new RequisitoNegocio(tenant, negocioId, r.getId()));
+            fila.incluir();
+            requisitosNegocio.save(fila);
+            return;
+        }
+        String limpio = nombre == null ? "" : nombre.strip();
+        if (limpio.isEmpty()) {
+            throw new ReglaNegocioException("Escribe el nombre del documento o elige uno de la lista.");
+        }
+        if (limpio.length() > 200) {
+            throw new ReglaNegocioException("El nombre del documento es demasiado largo (máximo 200 caracteres).");
+        }
+        if (vigenciaDias != null && (vigenciaDias < 1 || vigenciaDias > 3650)) {
+            throw new ReglaNegocioException("La vigencia debe estar entre 1 y 3650 días.");
+        }
+        RequisitoCatalogo nuevo = catalogo.save(RequisitoCatalogo.paraUnNegocio(tenant, negocioId, limpio, vigenciaDias));
+        requisitosNegocio.save(new RequisitoNegocio(tenant, negocioId, nuevo.getId()));
+    }
+
+    /** Los documentos del catálogo general que se quitaron de este negocio y se pueden volver a agregar. */
+    @Transactional(readOnly = true)
+    public List<DocumentoQuitado> quitados(UsuarioActual usuario, Long negocioId) {
+        accesoNegocios.obtener(usuario, negocioId);
+        java.util.Set<Long> excluidos = requisitosNegocio.findByNegocioId(negocioId).stream()
+                .filter(RequisitoNegocio::isExcluido).map(RequisitoNegocio::getRequisitoId)
+                .collect(java.util.stream.Collectors.toSet());
+        return catalogoService.asegurar(usuario.inmobiliariaId()).stream()
+                .filter(r -> excluidos.contains(r.getId()))
+                .map(r -> new DocumentoQuitado(r.getId(), r.getNombre())).toList();
+    }
+
+    private Negocio negocioAbierto(UsuarioActual usuario, Long negocioId) {
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
+        if (negocio.getEstado() != EstadoNegocio.ABIERTO) {
+            throw new ReglaNegocioException("Los documentos de un negocio cerrado o cancelado ya no se cambian.");
+        }
+        return negocio;
     }
 
     private void recibir(UsuarioActual usuario, Negocio negocio, RequisitoNegocio fila, LocalDate fechaExpedicion,

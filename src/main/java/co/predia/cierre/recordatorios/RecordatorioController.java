@@ -41,15 +41,18 @@ public class RecordatorioController {
     private final ServicioRecordatorios servicio;
     private final RecordatorioRepository recordatorios;
     private final NegocioRepository negocios;
+    private final co.predia.cierre.negocio.AccesoNegocios acceso;
     private final PropietarioRepository propietarios;
     private final InmuebleRepository inmuebles;
     private final UsuarioRepository usuarios;
     private final SesionActual sesion;
 
     public RecordatorioController(ServicioRecordatorios servicio, RecordatorioRepository recordatorios,
-                                  NegocioRepository negocios, PropietarioRepository propietarios,
-                                  InmuebleRepository inmuebles, UsuarioRepository usuarios, SesionActual sesion) {
+                                  NegocioRepository negocios, co.predia.cierre.negocio.AccesoNegocios acceso,
+                                  PropietarioRepository propietarios, InmuebleRepository inmuebles,
+                                  UsuarioRepository usuarios, SesionActual sesion) {
         this.servicio = servicio;
+        this.acceso = acceso;
         this.recordatorios = recordatorios;
         this.negocios = negocios;
         this.propietarios = propietarios;
@@ -62,7 +65,8 @@ public class RecordatorioController {
     @Operation(summary = "Bandeja del asesor: por defecto, los recordatorios SUGERIDOS pendientes de aprobar")
     public List<RecordatorioDto> bandeja(@RequestParam(defaultValue = "SUGERIDO") EstadoRecordatorio estado) {
         return recordatorios.findByInmobiliariaIdAndEstadoOrderByCreadoEnDesc(sesion.inmobiliariaId(), estado)
-                .stream().map(r -> dto(r, List.of())).toList();
+                .stream().filter(r -> acceso.buscar(sesion.usuario(), r.getNegocioId()).isPresent())
+                .map(r -> dto(r, List.of())).toList();
     }
 
     @GetMapping("/negocios/{negocioId}/recordatorios")
@@ -107,8 +111,7 @@ public class RecordatorioController {
     }
 
     private Negocio buscarNegocio(Long id) {
-        return negocios.findByIdAndInmobiliariaId(id, sesion.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", id));
+        return acceso.obtener(sesion.usuario(), id);
     }
 
     private RecordatorioDto dto(Recordatorio r, List<String> advertencias) {

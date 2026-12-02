@@ -71,7 +71,7 @@ public class ServicioEstadoDocumental {
     @Transactional
     public EstadoDocumental calcular(Negocio negocio, LocalDate hoy) {
         Long tenant = negocio.getInmobiliariaId();
-        List<RequisitoCatalogo> catalogo = catalogoService.asegurar(tenant).stream()
+        List<RequisitoCatalogo> catalogo = catalogoService.delNegocio(tenant, negocio.getId()).stream()
                 .filter(RequisitoCatalogo::isActivo).toList();
 
         Map<Long, RequisitoNegocio> filas = new HashMap<>();
@@ -99,6 +99,9 @@ public class ServicioEstadoDocumental {
         List<Evaluacion> evaluaciones = new ArrayList<>();
         for (RequisitoCatalogo r : catalogo) {
             RequisitoNegocio fila = filas.get(r.getId());
+            if (fila.isExcluido()) {
+                continue; // Se quitó de este negocio: no se pide ni cuenta.
+            }
             Evaluacion e = MotorReglasCierre.evaluar(
                     new Requisito(r.getReglaAplica(), r.isObligatorio(), r.getReglaVigencia(), r.getVigenciaDias()),
                     new Registro(fila.getEstadoRegistrado(), fila.getFechaExpedicion()), contexto);

@@ -169,10 +169,13 @@ export function NegocioDetalle() {
         <ul className="mt-4 divide-y divide-linea border-y border-linea">
           {estado.items.map((item) => (
             <FilaRequisito key={item.id} item={item} negocioId={negocio.id} documentos={documentos}
-              abierto={abierto === item.id} onAbrir={() => setAbierto(abierto === item.id ? null : item.id)}
+              abierto={abierto === item.id} puedeQuitar={negocio.estado === 'ABIERTO'}
+              onAbrir={() => setAbierto(abierto === item.id ? null : item.id)}
               onCambio={async () => { setAbierto(null); await cargar() }} onError={setError} />
           ))}
         </ul>
+        {estado.items.length === 0 && <p className="mt-4 text-sm text-niebla">Este negocio no pide ningún documento. Agrega los que necesites.</p>}
+        {negocio.estado === 'ABIERTO' && <AgregarDocumento negocioId={negocio.id} onCambio={cargar} onError={setError} />}
       </section>
 
       <AccesoPortalPropietario propietarioId={negocio.propietarioId} nombre={negocio.propietarioNombre} />
@@ -231,17 +234,91 @@ export function NegocioDetalle() {
   )
 }
 
+/** Agregar un documento a este negocio: uno de los que se quitaron, o uno nuevo escrito a mano (solo para este negocio). */
+function AgregarDocumento({ negocioId, onCambio, onError }: { negocioId: number; onCambio: () => Promise<void>; onError: (m: string | null) => void }) {
+  const [abierto, setAbierto] = useState(false)
+  const [quitados, setQuitados] = useState<{ requisitoId: number; nombre: string }[]>([])
+  const [requisitoId, setRequisitoId] = useState('')
+  const [nombre, setNombre] = useState('')
+  const [vigencia, setVigencia] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    if (!abierto) return
+    api<{ requisitoId: number; nombre: string }[]>(`/negocios/${negocioId}/requisitos/quitados`).then(setQuitados).catch(() => setQuitados([]))
+  }, [abierto, negocioId])
+
+  const agregar = async () => {
+    if (!requisitoId && !nombre.trim()) { onError('Elige un documento de la lista o escribe uno nuevo.'); return }
+    setEnviando(true)
+    onError(null)
+    try {
+      const cuerpo = requisitoId
+        ? { requisitoId: Number(requisitoId) }
+        : { nombre: nombre.trim(), vigenciaDias: vigencia ? Number(vigencia) : null }
+      await api(`/negocios/${negocioId}/requisitos`, { method: 'POST', body: JSON.stringify(cuerpo) })
+      setAbierto(false); setRequisitoId(''); setNombre(''); setVigencia('')
+      await onCambio()
+    } catch (e) {
+      onError(e instanceof ErrorApi ? e.message : 'No se pudo agregar el documento.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  if (!abierto) {
+    return <div className="mt-4"><button type="button" onClick={() => setAbierto(true)} className={claseBotonSecundario}>+ Agregar documento</button></div>
+  }
+  return (
+    <div className="mt-4 space-y-3 rounded-control border border-linea bg-papel p-4">
+      <h3 className="font-medium text-tinta">Agregar documento</h3>
+      {quitados.length > 0 && (
+        <div>
+          <label htmlFor="doc-quitado" className="block text-sm font-medium text-tinta">De la lista (los que quitaste)</label>
+          <select id="doc-quitado" value={requisitoId} onChange={(e) => { setRequisitoId(e.target.value); if (e.target.value) setNombre('') }} className={claseInput}>
+            <option value="">Elegir…</option>
+            {quitados.map((q) => <option key={q.requisitoId} value={q.requisitoId}>{q.nombre}</option>)}
+          </select>
+        </div>
+      )}
+      <div>
+        <label htmlFor="doc-nuevo" className="block text-sm font-medium text-tinta">{quitados.length > 0 ? 'O escribe uno nuevo' : 'Escribe el documento'}</label>
+        <input id="doc-nuevo" value={nombre} maxLength={200} placeholder="Ej.: Reglamento de propiedad horizontal"
+          onChange={(e) => { setNombre(e.target.value); if (e.target.value) setRequisitoId('') }} className={claseInput} />
+      </div>
+      {!requisitoId && (
+        <div>
+          <label htmlFor="doc-vigencia" className="block text-sm font-medium text-tinta">¿Vence? (opcional)</label>
+          <select id="doc-vigencia" value={vigencia} onChange={(e) => setVigencia(e.target.value)} className={claseInput}>
+            <option value="">No vence</option>
+            <option value="30">Vence a los 30 días de su expedición</option>
+            <option value="60">Vence a los 60 días de su expedición</option>
+            <option value="90">Vence a los 90 días de su expedición</option>
+            <option value="365">Vence al año de su expedición</option>
+          </select>
+        </div>
+      )}
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={() => setAbierto(false)} className={claseBotonSecundario}>Cancelar</button>
+        <button type="button" disabled={enviando} onClick={() => void agregar()} className={claseBotonPrimario}>Agregar</button>
+      </div>
+    </div>
+  )
+}
+
 interface PropsFila {
   item: ItemDocumental
   negocioId: number
   documentos: Documento[]
   abierto: boolean
+  /** Si el negocio sigue abierto, se pueden quitar documentos (uno cerrado o cancelado ya no cambia). */
+  puedeQuitar: boolean
   onAbrir: () => void
   onCambio: () => Promise<void>
   onError: (m: string | null) => void
 }
 
-function FilaRequisito({ item, negocioId, documentos, abierto, onAbrir, onCambio, onError }: PropsFila) {
+function FilaRequisito({ item, negocioId, documentos, abierto, puedeQuitar, onAbrir, onCambio, onError }: PropsFila) {
   const [documentoId, setDocumentoId] = useState(item.documentoId ? String(item.documentoId) : '')
   const [fecha, setFecha] = useState(item.fechaExpedicion ?? '')
   const [enviando, setEnviando] = useState(false)
@@ -256,6 +333,19 @@ function FilaRequisito({ item, negocioId, documentos, abierto, onAbrir, onCambio
       await onCambio()
     } catch (e) {
       onError(e instanceof ErrorApi ? e.message : 'No se pudo guardar.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const quitar = async () => {
+    setEnviando(true)
+    onError(null)
+    try {
+      await api(`/negocios/${negocioId}/requisitos/${item.id}`, { method: 'DELETE' })
+      await onCambio()
+    } catch (e) {
+      onError(e instanceof ErrorApi ? e.message : 'No se pudo quitar el documento.')
     } finally {
       setEnviando(false)
     }
@@ -300,6 +390,15 @@ function FilaRequisito({ item, negocioId, documentos, abierto, onAbrir, onCambio
           {item.estadoRegistrado !== 'PENDIENTE' && (
             <button disabled={enviando} onClick={() => void accion({ accion: 'REABRIR' })} className={claseBotonSecundario}>Reabrir</button>
           )}
+        </div>
+      )}
+
+      {puedeQuitar && (
+        <div className="mt-2">
+          <button disabled={enviando} onClick={() => void quitar()} className="text-sm font-medium text-sello hover:underline"
+            title="Deja de pedirse en este negocio y no cuenta para «listo para firmar». Puedes volver a agregarlo.">
+            Quitar de este negocio
+          </button>
         </div>
       )}
 

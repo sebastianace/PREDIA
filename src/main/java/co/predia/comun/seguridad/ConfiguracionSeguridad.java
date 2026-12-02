@@ -84,6 +84,7 @@ public class ConfiguracionSeguridad {
                         .requestMatchers(HttpMethod.PUT, "/api/requisitos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/documentos/regenerar-vectores").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/negocios/*/reabrir").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/negocios/*/restaurar").hasRole("ADMIN")
                         .requestMatchers("/api/equipo/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").hasAnyRole("ADMIN", "ASESOR")
                         .anyRequest().denyAll())

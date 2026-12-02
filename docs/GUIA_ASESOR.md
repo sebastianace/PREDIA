@@ -19,7 +19,9 @@ En la **ficha del cliente → Seguimiento**: cambia su estado (Nuevo, Conversand
 
 1. **Negocios → Nuevo negocio**: elige el inmueble y el vendedor (con su autorización de datos) y pon la **fecha tentativa de firma**.
 2. Predia arma la **lista de documentos**. Al recibir uno, súbelo (Predia lo lee y sugiere de qué tipo es) y **tú lo confirmas**. El semáforo dice si está listo para firmar.
-3. Al firmar: **Cerrar el negocio**. El inmueble pasa a Vendido y **te avisa si sigue anunciado**.
+3. **Cada negocio decide qué documentos se piden.** Si uno no corresponde a ese inmueble, pulsa **Quitar de este negocio** (deja de pedirse y no cuenta para «listo para firmar»). Si falta uno, **+ Agregar documento**: elige uno que quitaste o escribe uno nuevo (con vencimiento, si lo tiene). Los documentos que se piden por defecto a todos los negocios nuevos los cambia la administradora en **Requisitos**.
+4. Al firmar: **Cerrar el negocio**. El inmueble pasa a Vendido y **te avisa si sigue anunciado**.
+5. Un negocio **cerrado o cancelado** ya no hace falta en la lista: pulsa **Eliminar** (con confirmación) y deja de verse. Cada asesor solo ve **sus** negocios; la administradora ve todos y, en **Ver negocios eliminados**, puede recuperar uno.
 
 ## Inventario
 
