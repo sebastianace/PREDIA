@@ -40,6 +40,7 @@ public class ServicioRecordatorios {
 
     private final RecordatorioRepository recordatorios;
     private final NegocioRepository negocios;
+    private final co.predia.cierre.negocio.AccesoNegocios accesoNegocios;
     private final PropietarioRepository propietarios;
     private final InmuebleRepository inmuebles;
     private final InmobiliariaRepository inmobiliarias;
@@ -56,7 +57,9 @@ public class ServicioRecordatorios {
                                  InmobiliariaRepository inmobiliarias, UsuarioRepository usuarios,
                                  ParametrosInmobiliariaRepository parametros, CatalogoService catalogoService,
                                  ServicioEstadoDocumental estadoDocumental, RedactorRecordatorio redactor,
-                                 co.predia.marca.EnviadorCorreo enviador, Clock reloj) {
+                                 co.predia.marca.EnviadorCorreo enviador, Clock reloj,
+                                 co.predia.cierre.negocio.AccesoNegocios accesoNegocios) {
+        this.accesoNegocios = accesoNegocios;
         this.recordatorios = recordatorios;
         this.negocios = negocios;
         this.propietarios = propietarios;
@@ -92,7 +95,7 @@ public class ServicioRecordatorios {
         String asesor = usuarios.findById(negocio.getAsesorId()).map(Usuario::getNombre).orElse("Tu asesor");
         String inmobiliaria = inmobiliarias.findById(tenant).map(i -> i.getNombre()).orElse("la inmobiliaria");
 
-        var contexto = contextoDeValidacion(tenant, items);
+        var contexto = contextoDeValidacion(tenant, negocio.getId(), items);
         var borrador = redactor.redactar(new RedactorRecordatorio.Entrada(propietario.getNombre(),
                 inmueble.getTitulo(), asesor, inmobiliaria, items, contexto.pedidos(), contexto.noPedidos()));
 
@@ -106,7 +109,7 @@ public class ServicioRecordatorios {
     }
 
     public Edicion editar(UsuarioActual usuario, Long id, String asunto, String cuerpo) {
-        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        Recordatorio r = buscarVisible(usuario, id);
         if (r.getEstado() != EstadoRecordatorio.SUGERIDO) {
             throw new ReglaNegocioException("Solo se puede editar un recordatorio que todavía no se ha aprobado.");
         }
@@ -117,13 +120,12 @@ public class ServicioRecordatorios {
 
     /** La única puerta de salida de un correo: el asesor aprueba y recién ahí se envía. */
     public Recordatorio aprobar(UsuarioActual usuario, Long id) {
-        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        Recordatorio r = buscarVisible(usuario, id);
         if (r.getEstado() != EstadoRecordatorio.SUGERIDO && r.getEstado() != EstadoRecordatorio.ERROR_ENVIO) {
             throw new ReglaNegocioException("Este recordatorio ya no está pendiente de aprobación.");
         }
         Long negocioId = r.getNegocioId();
-        Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, usuario.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
         Propietario propietario = propietarios.findByIdAndInmobiliariaId(negocio.getPropietarioId(),
                 usuario.inmobiliariaId()).orElseThrow();
         if (propietario.getEmail() == null) {
@@ -149,13 +151,12 @@ public class ServicioRecordatorios {
      * constancia de qué texto salió, por qué canal y quién lo aprobó.
      */
     public Recordatorio marcarEnviadoPorWhatsapp(UsuarioActual usuario, Long id) {
-        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        Recordatorio r = buscarVisible(usuario, id);
         if (r.getEstado() != EstadoRecordatorio.SUGERIDO && r.getEstado() != EstadoRecordatorio.ERROR_ENVIO) {
             throw new ReglaNegocioException("Este recordatorio ya no está pendiente de envío.");
         }
         Long negocioId = r.getNegocioId();
-        Negocio negocio = negocios.findByIdAndInmobiliariaId(negocioId, usuario.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", negocioId));
+        Negocio negocio = accesoNegocios.obtener(usuario, negocioId);
         Propietario propietario = propietarios.findByIdAndInmobiliariaId(negocio.getPropietarioId(),
                 usuario.inmobiliariaId()).orElseThrow();
         if (co.predia.seguimiento.EnlaceWhatsapp.normalizar(propietario.getTelefono()) == null) {
@@ -167,12 +168,19 @@ public class ServicioRecordatorios {
     }
 
     public Recordatorio descartar(UsuarioActual usuario, Long id) {
-        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        Recordatorio r = buscarVisible(usuario, id);
         if (r.getEstado() != EstadoRecordatorio.SUGERIDO) {
             throw new ReglaNegocioException("Solo se puede descartar un recordatorio que todavía no se ha aprobado.");
         }
         r.descartar();
         return recordatorios.save(r);
+    }
+
+    /** Un recordatorio solo lo ve quien puede ver su negocio (un asesor, solo los de sus negocios). */
+    public Recordatorio buscarVisible(UsuarioActual usuario, Long id) {
+        Recordatorio r = buscar(usuario.inmobiliariaId(), id);
+        accesoNegocios.obtener(usuario, r.getNegocioId());
+        return r;
     }
 
     public Recordatorio buscar(Long tenant, Long id) {
@@ -185,7 +193,7 @@ public class ServicioRecordatorios {
         Negocio negocio = negocios.findByIdAndInmobiliariaId(r.getNegocioId(), r.getInmobiliariaId()).orElse(null);
         String inmueble = negocio == null ? "" : inmuebles.findByIdAndInmobiliariaId(negocio.getInmuebleId(),
                 r.getInmobiliariaId()).map(Inmueble::getTitulo).orElse("");
-        var contexto = contextoDeValidacion(r.getInmobiliariaId(), r.getItems());
+        var contexto = contextoDeValidacion(r.getInmobiliariaId(), r.getNegocioId(), r.getItems());
         List<String> frases = new ArrayList<>();
         r.getItems().forEach(i -> {
             frases.add(i.nombre());
@@ -201,11 +209,11 @@ public class ServicioRecordatorios {
                                       List<ValidadorTextoRecordatorio.NoPedido> noPedidos) {
     }
 
-    private ContextoValidacion contextoDeValidacion(Long tenant, List<ItemRecordatorio> items) {
+    private ContextoValidacion contextoDeValidacion(Long tenant, Long negocioId, List<ItemRecordatorio> items) {
         Set<String> codigos = items.stream().map(ItemRecordatorio::codigo).collect(java.util.stream.Collectors.toSet());
         List<ValidadorTextoRecordatorio.Documento> pedidos = new ArrayList<>();
         List<ValidadorTextoRecordatorio.NoPedido> noPedidos = new ArrayList<>();
-        for (RequisitoCatalogo r : catalogoService.asegurar(tenant)) {
+        for (RequisitoCatalogo r : catalogoService.delNegocio(tenant, negocioId)) {
             if (codigos.contains(r.getCodigo())) {
                 pedidos.add(new ValidadorTextoRecordatorio.Documento(r.getNombre(), r.getPalabrasClave()));
             } else {

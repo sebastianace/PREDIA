@@ -58,6 +58,10 @@ public class RequisitoNegocio {
     @Column(name = "sugerido_por")
     private OrigenSugerencia sugeridoPor;
 
+    /** Quitado de este negocio: no se pide y no cuenta para «listo para firmar». Se puede volver a agregar. */
+    @Column(nullable = false)
+    private boolean excluido = false;
+
     protected RequisitoNegocio() {
     }
 
@@ -113,6 +117,17 @@ public class RequisitoNegocio {
         this.recibidoEn = Instant.now();
         this.nota = nota;
     }
+
+    public void excluir() {
+        reabrir();
+        this.excluido = true;
+    }
+
+    public void incluir() {
+        this.excluido = false;
+    }
+
+    public boolean isExcluido() { return excluido; }
 
     public void reabrir() {
         this.estadoRegistrado = EstadoRegistrado.PENDIENTE;

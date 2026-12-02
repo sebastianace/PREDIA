@@ -95,10 +95,10 @@ class ResolvedorEntidadesTest extends PruebaIntegracion {
                 EstadoCivil.SOLTERO);
         Negocio negocio = crearNegocio(a, asesor, apto, dueno, null);
 
-        assertThat(resolvedor.negocio(a.getId(), String.valueOf(negocio.getId())).getId()).isEqualTo(negocio.getId());
-        assertThat(resolvedor.negocio(a.getId(), "apto 1102 cañaveral").getId()).isEqualTo(negocio.getId());
-        assertThat(resolvedor.negocio(a.getId(), "Marta").getId()).isEqualTo(negocio.getId());
+        assertThat(resolvedor.negocio(actual(asesor), String.valueOf(negocio.getId())).getId()).isEqualTo(negocio.getId());
+        assertThat(resolvedor.negocio(actual(asesor), "apto 1102 cañaveral").getId()).isEqualTo(negocio.getId());
+        assertThat(resolvedor.negocio(actual(asesor), "Marta").getId()).isEqualTo(negocio.getId());
         // "1102" no es el id de ningún negocio: se busca como texto del inmueble.
-        assertThat(resolvedor.negocio(a.getId(), "1102").getId()).isEqualTo(negocio.getId());
+        assertThat(resolvedor.negocio(actual(asesor), "1102").getId()).isEqualTo(negocio.getId());
     }
 }

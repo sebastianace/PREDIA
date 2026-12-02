@@ -29,13 +29,15 @@ public class ServicioCierreNegocio {
     static final int MINIMO_NOTA = 10;
 
     private final NegocioRepository negocios;
+    private final AccesoNegocios acceso;
     private final InmuebleRepository inmuebles;
     private final ServicioEstadoDocumental estadoDocumental;
     private final Clock reloj;
 
-    public ServicioCierreNegocio(NegocioRepository negocios, InmuebleRepository inmuebles,
+    public ServicioCierreNegocio(NegocioRepository negocios, AccesoNegocios acceso, InmuebleRepository inmuebles,
                                  ServicioEstadoDocumental estadoDocumental, Clock reloj) {
         this.negocios = negocios;
+        this.acceso = acceso;
         this.inmuebles = inmuebles;
         this.estadoDocumental = estadoDocumental;
         this.reloj = reloj;
@@ -109,7 +111,6 @@ public class ServicioCierreNegocio {
     }
 
     private Negocio buscar(UsuarioActual actor, Long id) {
-        return negocios.findByIdAndInmobiliariaId(id, actor.inmobiliariaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Negocio", id));
+        return acceso.obtener(actor, id);
     }
 }

@@ -11,5 +11,7 @@ public interface RequisitoNegocioRepository extends JpaRepository<RequisitoNegoc
 
     List<RequisitoNegocio> findByInmobiliariaIdAndNegocioId(Long inmobiliariaId, Long negocioId);
 
+    Optional<RequisitoNegocio> findByNegocioIdAndRequisitoId(Long negocioId, Long requisitoId);
+
     Optional<RequisitoNegocio> findByIdAndNegocioIdAndInmobiliariaId(Long id, Long negocioId, Long inmobiliariaId);
 }

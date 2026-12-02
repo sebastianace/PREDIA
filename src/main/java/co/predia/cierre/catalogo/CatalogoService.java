@@ -15,11 +15,20 @@ public class CatalogoService {
         this.catalogo = catalogo;
     }
 
+    /** El catálogo general de la inmobiliaria (lo que se pide por defecto a los negocios nuevos). */
     @Transactional
     public List<RequisitoCatalogo> asegurar(Long inmobiliariaId) {
-        if (catalogo.countByInmobiliariaId(inmobiliariaId) == 0) {
+        if (catalogo.countByInmobiliariaIdAndNegocioIdIsNull(inmobiliariaId) == 0) {
             catalogo.saveAll(CatalogoBase.para(inmobiliariaId));
         }
-        return catalogo.findByInmobiliariaIdOrderByOrdenAscIdAsc(inmobiliariaId);
+        return catalogo.findByInmobiliariaIdAndNegocioIdIsNullOrderByOrdenAscIdAsc(inmobiliariaId);
+    }
+
+    /** Lo que se le puede pedir a un negocio: el catálogo general más lo que se escribió a mano solo para él. */
+    @Transactional
+    public List<RequisitoCatalogo> delNegocio(Long inmobiliariaId, Long negocioId) {
+        List<RequisitoCatalogo> lista = new java.util.ArrayList<>(asegurar(inmobiliariaId));
+        lista.addAll(catalogo.findByInmobiliariaIdAndNegocioIdOrderByOrdenAscIdAsc(inmobiliariaId, negocioId));
+        return lista;
     }
 }

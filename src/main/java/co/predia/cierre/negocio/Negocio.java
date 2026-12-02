@@ -58,6 +58,13 @@ public class Negocio {
     @Column(name = "actualizado_en", nullable = false)
     private Instant actualizadoEn = Instant.now();
 
+    /** «Eliminado»: oculto de las listas pero conservado (la venta sigue contando en el rendimiento). */
+    @Column(name = "archivado_en")
+    private Instant archivadoEn;
+
+    @Column(name = "archivado_por")
+    private Long archivadoPor;
+
     protected Negocio() {
     }
 
@@ -138,6 +145,19 @@ public class Negocio {
     public BigDecimal getValorCierre() { return valorCierre; }
     public String getNotaCierre() { return notaCierre; }
     public Instant getCanceladoEn() { return canceladoEn; }
+
+    public void archivar(Long por, Instant cuando) {
+        this.archivadoEn = cuando;
+        this.archivadoPor = por;
+    }
+
+    public void restaurar() {
+        this.archivadoEn = null;
+        this.archivadoPor = null;
+    }
+
+    public boolean isArchivado() { return archivadoEn != null; }
+    public Instant getArchivadoEn() { return archivadoEn; }
 
     public Long getId() { return id; }
     public Long getInmobiliariaId() { return inmobiliariaId; }

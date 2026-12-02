@@ -64,6 +64,10 @@ public class RequisitoCatalogo {
     @Column(name = "palabras_clave", nullable = false, columnDefinition = "text[]")
     private List<String> palabrasClave = new ArrayList<>();
 
+    /** Si no es nulo, este documento se escribió a mano para un solo negocio y no es del catálogo general. */
+    @Column(name = "negocio_id", updatable = false)
+    private Long negocioId;
+
     protected RequisitoCatalogo() {
     }
 
@@ -76,6 +80,16 @@ public class RequisitoCatalogo {
         this.tipoDocumento = tipoDocumento;
         this.palabrasClave = new ArrayList<>(palabrasClave);
         actualizar(nombre, descripcion, orden, true, reglaAplica, obligatorio, reglaVigencia, vigenciaDias);
+    }
+
+    /** Un documento escrito a mano para un solo negocio: siempre aplica, es obligatorio y no se clasifica con IA. */
+    public static RequisitoCatalogo paraUnNegocio(Long inmobiliariaId, Long negocioId, String nombre, Integer vigenciaDias) {
+        String codigo = "PERSONAL-" + negocioId + "-" + java.util.UUID.randomUUID().toString().substring(0, 8);
+        RequisitoCatalogo r = new RequisitoCatalogo(inmobiliariaId, codigo, nombre, "", 1000, ReglaAplica.SIEMPRE, true,
+                vigenciaDias == null ? ReglaVigencia.NINGUNA : ReglaVigencia.DIAS_DESDE_EXPEDICION, vigenciaDias, null,
+                List.of());
+        r.negocioId = negocioId;
+        return r;
     }
 
     /** Lo que el ADMIN puede configurar. El código y la clasificación asociada no cambian. */
@@ -93,6 +107,7 @@ public class RequisitoCatalogo {
 
     public Long getId() { return id; }
     public Long getInmobiliariaId() { return inmobiliariaId; }
+    public Long getNegocioId() { return negocioId; }
     public String getCodigo() { return codigo; }
     public String getNombre() { return nombre; }
     public String getDescripcion() { return descripcion; }

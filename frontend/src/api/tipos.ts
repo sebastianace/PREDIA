@@ -278,6 +278,10 @@ export interface Negocio {
   precioPublicado?: number | null
   /** Si quien mira puede cerrarlo ahora (está abierto y es su asesor o un administrador). */
   puedeCerrar: boolean
+  /** «Eliminado»: oculto de las listas pero conservado; solo el administrador lo ve (y lo recupera). */
+  eliminado: boolean
+  /** Si quien mira puede eliminarlo ahora (está cerrado o cancelado y todavía visible). */
+  puedeEliminar: boolean
 }
 
 export interface ItemDocumental {
