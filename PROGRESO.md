@@ -8,9 +8,9 @@ Corrida en el Mac de Sebastián (macOS, Java 21, Docker, PostgreSQL 16 real) sob
 - **Dos pruebas mal escritas** (no eran fallos del programa): `AltaInmobiliariaApiTest` buscaba al administrador nuevo con el filtro «activo», pero nace inactivo hasta usar su enlace (ahora lo comprueba); `SeguimientoApiTest` esperaba el texto «Apto BUE-1» y el título real es «Apto de prueba BUE-1».
 - Antes, sobre `main`, `SwaggerApagadoTest` fallaba porque una ruta inexistente respondía 500: ya responde 404.
 
-**Imágenes Docker (mismo día, Mac de Sebastián, Docker 29):** `docker compose … build` de **producción** y de **casa** terminaron sin errores (app 940 MB, web 89 MB; el chequeo del idioma español de Tesseract pasó). Solo se *construyeron*: no se levantaron, así que sigue sin verificarse el arranque real con el perfil `produccion` activo.
+**Imágenes Docker (mismo día, Mac de Sebastián, Docker 29):** `docker compose … build` de **producción** y de **casa** terminaron sin errores (app 940 MB, web 89 MB; el chequeo del idioma español de Tesseract pasó). **Ensayo de la pila de casa (Mac de Sebastián, base de ensayo ya borrada):** levantó sana (`db`, `app`, `web`) con el perfil **`produccion` activo**: el validador de seguridad aceptó la configuración. Recorrido real de extremo a extremo, todo en verde: el enlace del primer administrador sale en el log con la dirección `http://` de la red local y sirve una sola vez; activar, iniciar sesión (ADMIN); guardar la marca de Helen y subir su logo e ícono; la marca, los íconos 192/512 y el manifiesto se sirven sin sesión; cambiar la marca o leer la API sin sesión da 401; el inventario, Seguimiento, Clientes y Negocios responden con la base vacía. Se apagó todo con `down -v`.
 
-Siguen sin verificarse: el arranque real de la pila (casa y producción), un correo con logo visto en Gmail y la hoja impresa con marca.
+Siguen sin verificarse: el arranque de la pila de **producción** (con dominio y HTTPS: necesita un servidor real), un correo con logo visto en Gmail (el SMTP de ensayo era falso) y la hoja impresa con marca. Nota: `/v3/api-docs` en el puerto web devuelve 200 porque Caddy entrega la página de ingreso del frontend para las rutas que no son `/api`; no es la documentación de la API (la API apagada la deniega).
 
 ## Predia en casa (sin gastar) ✅ (30/11/2026)
 
