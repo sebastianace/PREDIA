@@ -54,10 +54,16 @@ class AccesoNegociosTest {
     }
 
     @Test
-    void otrosRolesNoVenNegociosPorEstaPuerta() {
-        Negocio n = negocio(1, 5, TENANT);
-        assertThat(acceso.puedeVer(usuario(7, Rol.PROPIETARIO, TENANT), n)).isFalse();
-        assertThat(acceso.puedeVer(usuario(8, Rol.COMPRADOR, TENANT), n)).isFalse();
+    void unPropietarioVeSoloLosNegociosDondeEsElVendedorYUnCompradorNinguno() {
+        Negocio n = negocio(1, 5, TENANT); // el vendedor del negocio de prueba es el propietario 10 (ver negocio())
+        ReflectionTestUtils.setField(n, "propietarioId", 77L);
+        UsuarioActual suyo = new UsuarioActual(7L, TENANT, "Vendedor", "v@prueba.test", Rol.PROPIETARIO, 77L, null);
+        UsuarioActual otro = new UsuarioActual(8L, TENANT, "Otro", "o@prueba.test", Rol.PROPIETARIO, 78L, null);
+        assertThat(acceso.puedeVer(suyo, n)).isTrue();
+        assertThat(acceso.puedeVer(otro, n)).isFalse();
+        n.archivar(9L, Instant.now());
+        assertThat(acceso.puedeVer(suyo, n)).as("uno eliminado ya no se ve").isFalse();
+        assertThat(acceso.puedeVer(usuario(9, Rol.COMPRADOR, TENANT), negocio(2, 5, TENANT))).isFalse();
     }
 
     @Test

@@ -151,7 +151,8 @@ class CierreNegocioApiTest extends PruebaIntegracion {
         Usuario otroAsesor = crearUsuario(e.inmobiliaria(), Rol.ASESOR);
         Escenario deOtra = escenario("OtraInmobiliaria");
 
-        cerrar(e, otroAsesor, "{}").andExpect(status().isForbidden());
+        // Un asesor ajeno ya no ve el negocio de otro: responde «no existe» (antes 403).
+        cerrar(e, otroAsesor, "{}").andExpect(status().isNotFound());
         cerrar(e, deOtra.admin(), "{}").andExpect(status().isNotFound());
         assertThat(estadoDelInmueble(e)).isEqualTo(EstadoInmueble.DISPONIBLE);
     }

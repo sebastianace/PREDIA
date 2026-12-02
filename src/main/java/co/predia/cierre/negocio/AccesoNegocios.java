@@ -14,6 +14,7 @@ import java.util.Optional;
  * <ul>
  *   <li>Siempre dentro de su inmobiliaria: un negocio de otra responde «no existe».</li>
  *   <li>Un ASESOR solo ve los negocios que él abrió; el ADMIN ve todos.</li>
+ *   <li>Un PROPIETARIO (portal) ve solo los negocios donde él es el vendedor.</li>
  *   <li>Un negocio «eliminado» (archivado) solo lo ve el ADMIN, para poder recuperarlo.</li>
  * </ul>
  * Uno fuera de alcance responde igual que uno que no existe. Una prueba ({@code ReglaDeAccesoANegociosTest}) impide que el
@@ -34,6 +35,10 @@ public class AccesoNegocios {
         }
         if (usuario.rol() == Rol.ADMIN) {
             return true;
+        }
+        if (usuario.rol() == Rol.PROPIETARIO) {
+            return !negocio.isArchivado() && usuario.propietarioId() != null
+                    && Objects.equals(negocio.getPropietarioId(), usuario.propietarioId());
         }
         return usuario.rol() == Rol.ASESOR && !negocio.isArchivado() && Objects.equals(negocio.getAsesorId(), usuario.id());
     }
