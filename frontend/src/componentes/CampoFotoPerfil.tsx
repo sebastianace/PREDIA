@@ -130,7 +130,7 @@ export function CampoFotoPerfil({ nombre, actual, valor, onChange, ayuda }: {
           </div>
           <p className="mt-1.5 text-xs text-niebla">
             {nueva ? 'Arrastra la foto para elegir qué parte se ve. Se guarda al guardar el formulario.'
-              : seQuita ? 'La foto se quitará al guardar.' : ayuda ?? 'Se recorta en círculo; Predia guarda una copia reducida, nunca el archivo original.'}
+              : seQuita ? 'La foto se quitará al guardar.' : ayuda ?? 'Se recorta en círculo; Velocity IA Estate guarda una copia reducida, nunca el archivo original.'}
           </p>
           {error && <p role="alert" className="mt-1.5 text-xs text-red-700">{error}</p>}
         </div>

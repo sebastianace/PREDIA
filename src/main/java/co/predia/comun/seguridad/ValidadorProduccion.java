@@ -33,7 +33,7 @@ public class ValidadorProduccion implements InitializingBean {
     public void afterPropertiesSet() {
         List<String> problemas = problemas(entorno);
         if (!problemas.isEmpty()) {
-            throw new IllegalStateException("Predia no arranca en producción con esta configuración:\n"
+            throw new IllegalStateException(co.predia.comun.Producto.NOMBRE + " no arranca en producción con esta configuración:\n"
                     + problemas.stream().map(p -> " - " + p).collect(Collectors.joining("\n")));
         }
     }

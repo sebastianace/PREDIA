@@ -62,7 +62,7 @@ export function RetirarAnuncios({ inmuebleId, refrescar, alCambiar }: { inmueble
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-niebla">Predia no puede borrar los anuncios por ti: abre el enlace, retíralo y vuelve a marcar «Ya lo retiré».</p>
+      <p className="mt-2 text-xs text-niebla">Velocity IA Estate no puede borrar los anuncios por ti: abre el enlace, retíralo y vuelve a marcar «Ya lo retiré».</p>
       {error && <div className="mt-3"><Aviso tipo="error">{error}</Aviso></div>}
     </section>
   )

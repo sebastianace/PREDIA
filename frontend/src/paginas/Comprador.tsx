@@ -50,7 +50,7 @@ export function Comprador() {
 
         <section className="relative isolate overflow-hidden rounded-panel bg-prusia px-5 pb-6 pt-5 text-white md:px-9 md:pb-9 md:pt-8" aria-label="Su presupuesto">
           <Terreno semilla={usuario ? usuario.id * 13 + 5 : 11} trazar niveles={14} className="absolute inset-0 -z-10 size-full text-trazo opacity-40" />
-          <p className="rotulo text-sm text-trazo">Su búsqueda con {usuario?.inmobiliaria}</p>
+          <p className="rotulo text-[11px] text-trazo">Su búsqueda con {usuario?.inmobiliaria}</p>
           <h1 className="ancha mt-1 text-[32px] font-semibold leading-[1.05] text-white md:text-5xl">Hola, {usuario?.nombre.split(' ')[0]}</h1>
           {p ? (
             <>

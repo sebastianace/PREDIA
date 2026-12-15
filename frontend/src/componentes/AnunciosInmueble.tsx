@@ -154,7 +154,7 @@ function SeccionCanales({ inmueble, alCambiar }: { inmueble: Inmueble; alCambiar
     <section aria-labelledby="titulo-canales" className="rounded-panel border border-linea bg-white p-4 md:p-5">
       <h2 id="titulo-canales" className="text-lg font-semibold">Dónde está publicado</h2>
       <p className="mt-0.5 text-sm text-niebla">
-        Predia no publica por ti: aquí llevas la cuenta de dónde está el anuncio para no dejar uno de un inmueble vendido ni con el precio viejo.
+        Velocity IA Estate no publica por ti: aquí llevas la cuenta de dónde está el anuncio para no dejar uno de un inmueble vendido ni con el precio viejo.
         Precio actual: <b className="text-tinta">{formatoPesos(precioActual)}</b>.
       </p>
       <ul className="mt-3 divide-y divide-linea rounded-control border border-linea">

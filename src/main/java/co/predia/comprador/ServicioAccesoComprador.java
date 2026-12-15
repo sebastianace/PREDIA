@@ -72,7 +72,7 @@ public class ServicioAccesoComprador {
         Usuario u;
         if (existente.isEmpty()) {
             if (usuarios.existsByEmailIgnoreCase(email)) {
-                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en Predia (por ejemplo, como "
+                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en " + co.predia.comun.Producto.NOMBRE + " (por ejemplo, como "
                         + "propietario). Un correo solo puede tener un rol: usa otro para este cliente.");
             }
             u = usuarios.save(Usuario.invitadoComprador(asesor.inmobiliariaId(), c.getNombre(), email, c.getId(),
@@ -81,7 +81,7 @@ public class ServicioAccesoComprador {
             Usuario actual = existente.get();
             if (!actual.getEmail().equalsIgnoreCase(email)
                     && usuarios.findByEmailIgnoreCase(email).filter(o -> !o.getId().equals(actual.getId())).isPresent()) {
-                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en Predia.");
+                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en " + co.predia.comun.Producto.NOMBRE + ".");
             }
             actual.actualizarDatos(c.getNombre(), email);
             u = usuarios.save(actual);
@@ -131,6 +131,6 @@ public class ServicioAccesoComprador {
     }
 
     private String inmobiliaria(UsuarioActual asesor) {
-        return inmobiliarias.findById(asesor.inmobiliariaId()).map(i -> i.getNombre()).orElse("Predia");
+        return inmobiliarias.findById(asesor.inmobiliariaId()).map(i -> i.getNombre()).orElse(co.predia.comun.Producto.NOMBRE);
     }
 }

@@ -38,8 +38,8 @@ public class CorreoDePruebaController {
     public Respuesta enviar() {
         UsuarioActual admin = sesion.usuario();
         EnviadorCorreo.Mensaje m = new EnviadorCorreo.Mensaje(propiedades.remitente(), null, admin.email(),
-                "Prueba de correo de Predia", "Hola, " + admin.nombre() + ":\n\nSi lees este mensaje, el correo de Predia está "
-                + "bien configurado: las invitaciones y los recordatorios van a llegar.\n\nPredia");
+                "Prueba de correo de " + co.predia.comun.Producto.NOMBRE, "Hola, " + admin.nombre() + ":\n\nSi lees este mensaje, el correo de "
+                + co.predia.comun.Producto.NOMBRE + " está bien configurado: las invitaciones y los recordatorios van a llegar.\n\n" + co.predia.comun.Producto.NOMBRE);
         try {
             enviador.enviar(admin.inmobiliariaId(), m);
         } catch (Exception e) {

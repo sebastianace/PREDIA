@@ -88,7 +88,7 @@ export function NegocioDetalle() {
       datos.append('inmuebleId', String(negocio.inmuebleId))
       datos.append('negocioId', String(negocio.id))
       await api<Documento>('/documentos', { method: 'POST', body: datos })
-      setMensaje('Documento recibido. Predia lo está leyendo para sugerir a qué requisito corresponde.')
+      setMensaje('Documento recibido. Velocity IA Estate lo está leyendo para sugerir a qué requisito corresponde.')
       await cargar()
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo subir el archivo.')
@@ -121,7 +121,7 @@ export function NegocioDetalle() {
         <Terreno semilla={negocio.inmuebleId * 31 + 7} trazar niveles={12}
           className="absolute inset-0 -z-10 size-full text-trazo opacity-40" />
         <Link to="/negocios" className="text-sm text-trazo hover:text-white">← Negocios</Link>
-        <p className="rotulo mt-5 text-sm text-trazo">Negocio de venta</p>
+        <p className="rotulo mt-5 text-[11px] text-trazo">Negocio de venta</p>
         <h1 className="ancha mt-1 text-[32px] font-semibold leading-[1.05] text-white md:text-5xl">{negocio.inmuebleTitulo}</h1>
         <dl className="mt-6 grid grid-cols-2 gap-x-6 text-sm md:grid-cols-4">
           {[
@@ -164,7 +164,7 @@ export function NegocioDetalle() {
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void subir(f) }} />
           </label>
         </div>
-        <p className="mt-1 text-xs text-niebla">{estado.aviso} Predia no da asesoría legal.</p>
+        <p className="mt-1 text-xs text-niebla">{estado.aviso} Velocity IA Estate no da asesoría legal.</p>
 
         <ul className="mt-4 divide-y divide-linea border-y border-linea">
           {estado.items.map((item) => (
@@ -183,7 +183,7 @@ export function NegocioDetalle() {
       <section className="mt-10" aria-labelledby="titulo-recordatorios">
         <h2 id="titulo-recordatorios" className="text-lg font-semibold">Recordatorios al propietario</h2>
         <p className="mt-1 text-sm text-niebla">
-          Predia redacta el mensaje con lo que falta; tú lo revisas y lo apruebas. Sin tu aprobación no se envía nada.
+          Velocity IA Estate redacta el mensaje con lo que falta; tú lo revisas y lo apruebas. Sin tu aprobación no se envía nada.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button onClick={() => void preparar()} disabled={preparando || estado.listoParaFirmar} className={claseBotonPrimario}>
@@ -417,7 +417,7 @@ function FilaRequisito({ item, negocioId, documentos, abierto, puedeQuitar, onAb
               )}
             </Campo>
             {item.requiereFecha && (
-              <Campo etiqueta="Fecha de expedición" ayuda="Con ella Predia sabe hasta cuándo sirve el documento.">
+              <Campo etiqueta="Fecha de expedición" ayuda="Con ella Velocity IA Estate sabe hasta cuándo sirve el documento.">
                 {(idc) => <input id={idc} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required className={claseInput} />}
               </Campo>
             )}

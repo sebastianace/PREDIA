@@ -2,42 +2,43 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api } from '../api/cliente'
 import type { Marca, TipoLetra } from '../api/tipos'
 import { useSesion } from '../sesion/Sesion'
+import { PRODUCTO } from '../producto'
 
 const PILAS_DE_LETRA: Record<TipoLetra, string | null> = {
-  MODERNA: null, // la de Predia (Archivo), la que ya define index.css
+  MODERNA: null, // la de la base (Inter), la que ya define index.css
   CLASICA: 'Georgia, "Times New Roman", Times, serif',
   REDONDEADA: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif',
 }
 
 /**
- * Los valores con que una marca cambia los colores y la letra de Predia. Son las variables del tema de index.css, así que
- * todo lo que ya usa «bg-prusia», «text-cobalto»… cambia solo. Sin marca configurada devuelve null: se queda el diseño de Predia.
+ * Los valores con que una marca cambia los colores y la letra de la base. Son las variables del tema de index.css, así que
+ * todo lo que ya usa «text-cobalto», «degradado»… cambia solo. El azul marino del menú y de los paneles es de la base y
+ * no cambia: la marca pone el color de acción y el degradado. Sin marca configurada devuelve null: se queda el diseño base.
  */
 export function variablesDeTema(marca: Marca | null): Record<string, string> | null {
   if (!marca?.configurada || !marca.paleta) return null
   const p = marca.paleta
   const vars: Record<string, string> = {
-    '--color-prusia': p.oscuro,
-    '--color-prusia-claro': p.accion,
     '--color-cobalto': p.accion,
     '--color-cobalto-hondo': p.accionHondo,
     '--color-cobalto-suave': p.suave,
-    '--color-papel': p.papel,
-    '--color-trazo': p.trazo,
+    // El degradado de la marca: su color aclarado → su color de acción → su tono oscuro.
+    '--color-cian': `color-mix(in srgb, ${p.marca} 72%, white)`,
+    '--color-violeta': p.oscuro,
   }
   const letra = PILAS_DE_LETRA[marca.tipoLetra]
   if (letra) vars['--font-sans'] = letra
   return vars
 }
 
-const TODAS = ['--color-prusia', '--color-prusia-claro', '--color-cobalto', '--color-cobalto-hondo', '--color-cobalto-suave', '--color-papel', '--color-trazo', '--font-sans']
+const TODAS = ['--color-cobalto', '--color-cobalto-hondo', '--color-cobalto-suave', '--color-cian', '--color-violeta', '--font-sans']
 
 function aplicarTema(marca: Marca | null) {
   const raiz = document.documentElement
   TODAS.forEach((v) => raiz.style.removeProperty(v))
   const vars = variablesDeTema(marca)
   if (vars) Object.entries(vars).forEach(([k, v]) => raiz.style.setProperty(k, v))
-  document.title = marca?.configurada && marca.nombreComercial ? marca.nombreComercial : 'Predia'
+  document.title = marca?.configurada && marca.nombreComercial ? marca.nombreComercial : PRODUCTO
   aplicarIdentidad(marca)
 }
 
@@ -81,7 +82,7 @@ function aplicarIdentidad(marca: Marca | null) {
     enlace('icon', { type: 'image/png', sizes: '192x192', href: `/api/marca/icono/192?v=${v}` })
     enlace('apple-touch-icon', { href: `/api/marca/icono/192?v=${v}` })
   } else {
-    enlace('icon', { type: 'image/svg+xml', href: iconoGenerado(marca.nombreComercial ?? 'Predia', marca.paleta.accion) })
+    enlace('icon', { type: 'image/svg+xml', href: iconoGenerado(marca.nombreComercial ?? PRODUCTO, marca.paleta.accion) })
     enlace('apple-touch-icon', null)
   }
 }
@@ -113,7 +114,7 @@ export function ProveedorMarca({ children }: { children: ReactNode }) {
   useEffect(() => { aplicarTema(marca) }, [marca])
 
   const configurada = !!marca?.configurada
-  const nombre = configurada && marca?.nombreComercial ? marca.nombreComercial : 'Predia'
+  const nombre = configurada && marca?.nombreComercial ? marca.nombreComercial : PRODUCTO
   return <ContextoMarca.Provider value={{ marca, nombre, configurada, recargar: cargar }}>{children}</ContextoMarca.Provider>
 }
 

@@ -95,7 +95,7 @@ export function Portal() {
               <Terreno semilla={n.inmuebleId * 31 + 7} trazar niveles={12} className="absolute inset-0 -z-20 size-full text-trazo opacity-40" />
               <FotoDeInmueble inmuebleId={n.inmuebleId} foto={n.foto} tam="grande" titulo={n.inmueble} base={`/portal/negocios/${n.id}/foto`} />
               {n.foto && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-prusia/95 via-prusia/70 to-prusia/25" aria-hidden="true" />}
-              <p className="rotulo text-sm text-trazo">Venta de</p>
+              <p className="rotulo text-[11px] text-trazo">Venta de</p>
               <h1 className="ancha mt-1 text-[30px] font-semibold leading-[1.05] text-white md:text-5xl">{n.inmueble}</h1>
               <p className="mt-1 text-white/75">{n.barrio}, {n.ciudad}</p>
               <p className="ancha mt-6 text-2xl font-semibold md:text-3xl">

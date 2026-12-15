@@ -105,7 +105,7 @@ public class ServicioUsuarios {
 
     private Invitado invitar(UsuarioActual admin, Usuario u) {
         ServicioInvitaciones.Emitida emitida = invitaciones.emitir(u, admin.id());
-        String inmobiliaria = inmobiliarias.findById(u.getInmobiliariaId()).map(i -> i.getNombre()).orElse("Predia");
+        String inmobiliaria = inmobiliarias.findById(u.getInmobiliariaId()).map(i -> i.getNombre()).orElse(co.predia.comun.Producto.NOMBRE);
         CorreoInvitaciones.Correo correo = correos.redactar(u.getRol(), u.getNombre(), u.getEmail(), inmobiliaria,
                 null, admin.nombre(), emitida.enlace(), emitida.expiraEn(), u.tieneContrasena());
         boolean enviado = correos.enviar(u.getInmobiliariaId(), correo, admin.email());

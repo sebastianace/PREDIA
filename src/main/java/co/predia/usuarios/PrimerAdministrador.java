@@ -48,7 +48,7 @@ public class PrimerAdministrador implements ApplicationRunner {
         }
         if (datos == null || !datos.definido()) {
             log.warn("No hay ningún administrador. Define PREDIA_ADMIN_EMAIL, PREDIA_ADMIN_NOMBRE y "
-                    + "PREDIA_INMOBILIARIA_NOMBRE (o activa la demo) para poder entrar a Predia.");
+                    + "PREDIA_INMOBILIARIA_NOMBRE (o activa la demo) para poder entrar a " + co.predia.comun.Producto.NOMBRE + ".");
             return null;
         }
         if (usuarios.existsByEmailIgnoreCase(ServicioUsuarios.normalizar(datos.email()))) {

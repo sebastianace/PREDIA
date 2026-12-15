@@ -15,7 +15,7 @@ type Filtro = 'TODOS' | Intencion
 function Cifra({ nombre, valor, acento = false }: { nombre: string; valor: string; acento?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="rotulo whitespace-nowrap text-sm text-niebla">{nombre}</dt>
+      <dt className="rotulo whitespace-nowrap text-[11px] text-niebla">{nombre}</dt>
       <dd className={`ancha cifra whitespace-nowrap text-lg font-semibold ${acento ? 'text-prusia' : 'text-tinta'}`}>{valor}</dd>
     </div>
   )
