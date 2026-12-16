@@ -79,7 +79,7 @@ function PanelBorrador({ item, onListo, onCerrar }: { item: ItemBandeja; onListo
       <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={idTexto} className="text-sm font-medium text-tinta">Mensaje para {item.nombre.split(' ')[0]}</label>
-          {borrador.origen === 'IA' ? <MarcaIa /> : <span className="rounded-full bg-papel px-2 py-px text-[11px] text-grafito">Mensaje base de Predia</span>}
+          {borrador.origen === 'IA' ? <MarcaIa /> : <span className="rounded-full bg-papel px-2 py-px text-[11px] text-grafito">Mensaje base de Velocity IA Estate</span>}
         </div>
         <textarea id={idTexto} value={texto} onChange={(e) => setTexto(e.target.value)} rows={12} className={`${claseInput} leading-relaxed`} />
         <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +96,7 @@ function PanelBorrador({ item, onListo, onCerrar }: { item: ItemBandeja; onListo
           </p>
         )}
         <p className="text-xs text-niebla">
-          «Enviar por WhatsApp» abre el chat con este texto ya escrito. Tú tocas «Enviar» desde tu número. Revisa el texto antes: Predia no envía nada por su cuenta.
+          «Enviar por WhatsApp» abre el chat con este texto ya escrito. Tú tocas «Enviar» desde tu número. Revisa el texto antes: Velocity IA Estate no envía nada por su cuenta.
         </p>
 
         <div className="space-y-1.5 border-t border-linea pt-3">
@@ -117,7 +117,7 @@ function PanelBorrador({ item, onListo, onCerrar }: { item: ItemBandeja; onListo
       </div>
 
       <div className="min-w-0 space-y-2">
-        <div className="rotulo text-sm text-niebla">Por qué estos inmuebles (reglas, no IA)</div>
+        <div className="rotulo text-[11px] text-niebla">Por qué estos inmuebles (reglas, no IA)</div>
         {borrador.inmuebles.length === 0 && borrador.aviso && <Aviso tipo="info">{borrador.aviso}</Aviso>}
         <ul className="space-y-2">
           {borrador.inmuebles.map(({ inmueble: i, razones }) => (
@@ -134,7 +134,7 @@ function PanelBorrador({ item, onListo, onCerrar }: { item: ItemBandeja; onListo
           ))}
         </ul>
         {borrador.inmuebles.length > 0 && (
-          <p className="text-xs text-niebla">Al marcar «Ya le escribí», Predia anota que se los ofreciste y no se los repite en el próximo mensaje.</p>
+          <p className="text-xs text-niebla">Al marcar «Ya le escribí», Velocity IA Estate anota que se los ofreciste y no se los repite en el próximo mensaje.</p>
         )}
       </div>
     </div>
@@ -267,7 +267,7 @@ export function Seguimiento() {
           <h2 className="ancha text-lg font-semibold">Hoy no hay a quién escribir</h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-niebla">
             Un cliente aparece aquí cuando lleva {bandeja.diasSinContacto} días sin contacto, cuando una visita ya pasó sin respuesta
-            o cuando una oferta lleva 2 días quieta. Si acabas de recibir un contacto nuevo, regístralo para que Predia le haga seguimiento.
+            o cuando una oferta lleva 2 días quieta. Si acabas de recibir un contacto nuevo, regístralo para que Velocity IA Estate le haga seguimiento.
           </p>
           <Link to="/clientes/nuevo" className="mt-4 inline-block whitespace-nowrap rounded-control bg-tinta px-4 py-2.5 text-sm font-semibold text-white hover:bg-prusia">Registrar un cliente</Link>
         </section>

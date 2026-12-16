@@ -148,7 +148,7 @@ export function SeguimientoCliente({ clienteId }: { clienteId: number }) {
         <Campo etiqueta="Qué dijo el cliente" ayuda="Opcional. Sirve para retomar la conversación con el mensaje correcto.">
           {(id) => <textarea id={id} value={nota} rows={3} maxLength={1000} onChange={(e) => setNota(e.target.value)} className={claseInput} />}
         </Campo>
-        <Campo etiqueta="Volver a escribirle el" ayuda="Opcional. Si lo dejas vacío, Predia cuenta los días desde este contacto.">
+        <Campo etiqueta="Volver a escribirle el" ayuda="Opcional. Si lo dejas vacío, Velocity IA Estate cuenta los días desde este contacto.">
           {(id) => <input id={id} type="date" min={hoyISO()} value={proximo} onChange={(e) => setProximo(e.target.value)} className={claseInput} />}
         </Campo>
         <button type="button" disabled={trabajando} onClick={registrar} className={claseBotonPrimario}>Guardar contacto</button>

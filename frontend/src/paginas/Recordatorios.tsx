@@ -49,7 +49,7 @@ export function Recordatorios() {
         {lista && lista.length === 0 && (
           <li className="rounded-panel border border-dashed border-linea p-6 text-sm text-niebla">
             {estado === 'SUGERIDO'
-              ? 'No hay recordatorios por aprobar. Cada mañana Predia deja aquí un borrador por cada negocio con documentos pendientes.'
+              ? 'No hay recordatorios por aprobar. Cada mañana Velocity IA Estate deja aquí un borrador por cada negocio con documentos pendientes.'
               : 'No hay recordatorios en este estado.'}
           </li>
         )}

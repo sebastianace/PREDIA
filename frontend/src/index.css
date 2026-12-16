@@ -1,31 +1,34 @@
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
 /*
- * Identidad de Predia: "plano arquitectónico".
- * Azul de Prusia (el de los planos impresos), papel blanco y tinta negra.
- * El cobalto se reserva para lo que se puede tocar o lo que está disponible.
+ * Identidad de Velocity IA Estate: azul marino de fondo, papel claro para trabajar y un degradado cian → azul → violeta
+ * para lo que se toca. Los nombres de los tokens se conservan (prusia, cobalto, papel…) para que las pantallas y la marca
+ * de cada inmobiliaria sigan funcionando: la marca reemplaza cobalto, cian y violeta (ver marca/Marca.tsx).
  */
 @theme {
-  --color-prusia: #0c2f73;
-  --color-prusia-claro: #164096;
-  --color-cobalto: #2358d6;
-  --color-cobalto-hondo: #1b45ad;
-  --color-cobalto-suave: #e8eefc;
-  --color-papel: #f0f3f9;
-  --color-sello: #c8102e;
-  --color-trazo: #a9c2f2;
-  --color-tinta: #000000;
-  --color-grafito: #3a4150;
-  --color-niebla: #7d8699;
-  --color-linea: #d9e0ec;
+  --color-prusia: #0b1222;
+  --color-prusia-claro: #1a2745;
+  --color-cobalto: #1f55d6;
+  --color-cobalto-hondo: #1844b0;
+  --color-cobalto-suave: #e8efff;
+  --color-cian: #19c8f0;
+  --color-violeta: #8a3ff0;
+  --color-papel: #f4f6fa;
+  --color-sello: #d6334a;
+  --color-trazo: #9aa7c0;
+  --color-tinta: #0f172a;
+  --color-grafito: #334155;
+  --color-niebla: #566176;
+  --color-linea: #dde3ee;
   --color-ambar: #a8650f;
   --color-ambar-suave: #fdf4e3;
 
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-control: 6px;
-  --radius-panel: 12px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
 }
 
 @layer base {
@@ -47,22 +50,44 @@
 }
 
 @layer utilities {
-  /* Archivo ensanchada: titulares y cifras, como los rótulos de un plano. */
+  /* Titulares y cifras: Inter apretada, como los títulos de la identidad. */
   .ancha {
-    font-stretch: 125%;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
   }
-  /* Archivo estrecha: las anotaciones de un plano, junto a cifras y titulares anchos. */
+  /* Rótulos: letra monoespaciada en mayúsculas pequeñas y espaciadas, para etiquetas junto a cifras y titulares. */
   .rotulo {
-    font-stretch: 75%;
-    letter-spacing: 0.01em;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
   }
   .cifra {
     font-variant-numeric: tabular-nums lining-nums;
   }
 }
 
-/* Las curvas de nivel se trazan una vez al entrar, de las más bajas a las más altas. */
+/* El degradado de la identidad (la marca de cada inmobiliaria cambia sus tres colores). Con @utility aceptan variantes
+   como hover: o before:. */
+@utility degradado {
+  background-image: linear-gradient(90deg, var(--color-cian) 0%, var(--color-cobalto) 55%, var(--color-violeta) 100%);
+}
+@utility degradado-boton {
+  background-image: linear-gradient(135deg, var(--color-cobalto), var(--color-violeta));
+}
+@utility texto-degradado {
+  background-image: linear-gradient(90deg, var(--color-cian) 0%, var(--color-cobalto) 55%, var(--color-violeta) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Rejilla tenue de fondo para los paneles oscuros. */
+@utility rejilla {
+  background-image: linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Las líneas de la red de nodos se trazan una vez al entrar. */
 @keyframes curva {
   from { stroke-dashoffset: 1; opacity: 0; }
   15% { opacity: 1; }
@@ -72,8 +97,14 @@
   stroke-dasharray: 1;
   animation: curva 2.6s cubic-bezier(0.65, 0, 0.35, 1) var(--retraso, 0ms) both;
 }
+/* Mapa de nodos: el flujo por las líneas y el latido de los nodos. */
+@keyframes mapa-flujo { to { stroke-dashoffset: -18; } }
+@keyframes mapa-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+.mapa-flujo { animation: mapa-flujo 2.4s linear infinite; }
+.mapa-latido { animation: mapa-latido 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) {
   .curva { animation: none; stroke-dasharray: none; }
+  .mapa-flujo, .mapa-latido { animation: none; }
 }
 
 

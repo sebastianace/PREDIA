@@ -4,10 +4,10 @@ export const claseInput =
   'w-full rounded-control border border-linea bg-white px-3.5 py-2.5 text-base text-tinta outline-none transition-colors placeholder:text-niebla focus:border-cobalto focus:ring-4 focus:ring-cobalto-suave disabled:bg-papel disabled:text-niebla'
 
 export const claseBotonPrimario =
-  'whitespace-nowrap rounded-control bg-tinta px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-prusia disabled:cursor-not-allowed disabled:bg-niebla'
+  'degradado-boton whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_var(--color-cobalto)] transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-niebla disabled:shadow-none'
 
 export const claseBotonSecundario =
-  'whitespace-nowrap rounded-control border border-linea bg-white px-4 py-2.5 text-sm font-medium text-tinta transition-colors hover:border-niebla disabled:cursor-not-allowed disabled:text-niebla'
+  'whitespace-nowrap rounded-full border border-linea bg-white px-4 py-2.5 text-sm font-medium text-tinta transition-colors hover:border-cobalto hover:text-cobalto disabled:cursor-not-allowed disabled:text-niebla'
 
 interface PropsCampo {
   etiqueta: string
@@ -169,7 +169,7 @@ export function Autorizacion({ quien, marcado, onChange }: { quien: string; marc
       <input type="checkbox" checked={marcado} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[var(--color-cobalto)]" />
       <span>
         {quien} <strong className="font-medium text-tinta">autorizó el tratamiento de sus datos personales</strong> (Ley 1581 de
-        2012). Sin esta autorización Predia no guarda el perfil.
+        2012). Sin esta autorización Velocity IA Estate no guarda el perfil.
       </span>
     </label>
   )

@@ -19,7 +19,7 @@ function Resumen({ etiqueta, valor, tono = 'papel', alerta = false }: { etiqueta
   return (
     <div className={`relative isolate overflow-hidden rounded-panel px-3 py-3 sm:px-4 sm:py-3.5 ${azul ? 'bg-prusia text-white' : 'border border-linea bg-white'}`}>
       {azul && <Terreno semilla={1102} niveles={8} className="absolute inset-0 -z-10 size-full text-trazo opacity-40" />}
-      <div className={`rotulo text-sm ${azul ? 'text-trazo' : 'text-niebla'}`}>{etiqueta}</div>
+      <div className={`rotulo text-[11px] ${azul ? 'text-trazo' : 'text-niebla'}`}>{etiqueta}</div>
       <div className={`ancha cifra mt-0.5 whitespace-nowrap text-lg font-semibold sm:text-2xl ${azul ? 'text-white' : alerta ? 'text-sello' : 'text-tinta'}`}>{valor}</div>
     </div>
   )
@@ -103,7 +103,7 @@ export function Negocios() {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Avatar nombre={n.propietarioNombre} tono="suave" foto={{ ruta: `/propietarios/${n.propietarioId}/foto`, version: n.propietarioFotoVersion }} />
                     <div className="min-w-0">
-                      <div className="rotulo text-sm text-niebla">Vende</div>
+                      <div className="rotulo text-[11px] text-niebla">Vende</div>
                       <div className="truncate text-sm font-medium text-tinta">{n.propietarioNombre}</div>
                     </div>
                   </div>
@@ -111,7 +111,7 @@ export function Negocios() {
                     <div className="flex min-w-0 items-center gap-2.5">
                       <Avatar nombre={n.clienteCompradorNombre} foto={{ ruta: `/clientes/${n.clienteCompradorId}/foto`, version: n.clienteCompradorFotoVersion }} />
                       <div className="min-w-0">
-                        <div className="rotulo text-sm text-niebla">Compra</div>
+                        <div className="rotulo text-[11px] text-niebla">Compra</div>
                         <div className="truncate text-sm font-medium text-tinta">{n.clienteCompradorNombre}</div>
                       </div>
                     </div>

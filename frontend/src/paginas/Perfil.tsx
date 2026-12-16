@@ -17,7 +17,7 @@ export const periodos: { valor: Periodo; texto: string }[] = [
 function Cifra({ nombre, valor, grande = false }: { nombre: string; valor: string; grande?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="rotulo whitespace-nowrap text-sm text-niebla">{nombre}</dt>
+      <dt className="rotulo whitespace-nowrap text-[11px] text-niebla">{nombre}</dt>
       <dd className={`ancha cifra whitespace-nowrap font-semibold ${grande ? 'text-[2rem] leading-tight text-prusia' : 'text-lg text-tinta'}`}>{valor}</dd>
     </div>
   )
@@ -78,7 +78,7 @@ export function Perfil() {
         <div className="relative flex flex-wrap items-center gap-4">
           <Avatar nombre={usuario.nombre} tono="blanco" tamano="gigante" foto={{ ruta: `/perfil/usuarios/${usuario.id}/foto`, version: usuario.fotoVersion }} />
           <div className="min-w-0">
-            <p className="rotulo text-sm text-trazo">Mi perfil</p>
+            <p className="rotulo text-[11px] text-trazo">Mi perfil</p>
             <h1 className="ancha break-words text-2xl font-semibold text-white md:text-3xl">{usuario.nombre}</h1>
             <p className="mt-1.5 flex flex-wrap gap-1.5">
               <span className="rounded-full bg-cobalto-suave px-2.5 py-0.5 text-xs font-medium text-cobalto-hondo">{usuario.rol === 'ADMIN' ? 'Administrador' : 'Asesor'}</span>

@@ -55,15 +55,15 @@ export function Plantilla() {
   return (
     <div className="min-h-dvh md:flex">
       {/* Barra lateral en escritorio */}
-      <aside className="sticky top-0 isolate hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-prusia text-white md:flex">
-        <Terreno semilla={959} ancho={400} alto={900} niveles={12} className="absolute inset-0 -z-10 size-full text-trazo opacity-[0.22]" />
+      <aside className="sticky top-0 isolate hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-prusia to-[#060a14] text-white md:flex">
+        <Terreno semilla={959} ancho={400} alto={900} niveles={10} className="absolute inset-0 -z-10 size-full text-trazo opacity-[0.16]" />
         <div className="px-7 pb-8 pt-8"><LogoMarca sobre="oscuro" altura={44} /></div>
         <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-4" aria-label="Secciones">
           {secciones.map((s) => (
             <NavLink key={s.ruta} to={s.ruta} end={s.ruta === '/'}
               className={({ isActive }) =>
                 `relative flex items-center gap-3 rounded-control px-3 py-2.5 text-[15px] transition-colors ${
-                  isActive ? 'bg-white/10 font-medium text-white before:absolute before:inset-y-2 before:-left-4 before:w-[3px] before:rounded-r before:bg-white'
+                  isActive ? 'bg-white/[0.08] font-medium text-white ring-1 ring-inset ring-white/10 before:absolute before:inset-y-2 before:-left-4 before:w-[3px] before:rounded-r before:bg-cian [&_svg]:text-cian'
                     : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               <Icono nombre={s.icono} />
               {s.nombre}
@@ -94,7 +94,7 @@ export function Plantilla() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Encabezado en celular */}
-        <header className="sticky top-0 z-20 flex items-center justify-between bg-prusia px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between bg-gradient-to-r from-prusia to-prusia-claro px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white md:hidden">
           <LogoMarca sobre="oscuro" altura={32} />
           <div className="relative">
             <button onClick={() => setMenuAbierto((v) => !v)} aria-expanded={menuAbierto} aria-label="Tu cuenta"
@@ -140,7 +140,7 @@ export function Plantilla() {
           <NavLink key={x.ruta} to={x.ruta} end={x.ruta === '/'}
             className={({ isActive }) =>
               `relative flex flex-1 flex-col items-center gap-1 pb-2 pt-2.5 text-xs ${
-                isActive ? 'font-semibold text-tinta before:absolute before:inset-x-8 before:top-0 before:h-[3px] before:rounded-b before:bg-cobalto'
+                isActive ? 'font-semibold text-tinta before:absolute before:inset-x-8 before:top-0 before:h-[3px] before:rounded-b before:degradado'
                   : 'text-niebla'}`}>
             <span className="relative">
               <Icono nombre={x.icono} className="size-6" />

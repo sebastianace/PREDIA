@@ -74,7 +74,7 @@ function Tarjeta({ f, onError }: { f: FirmaProxima; onError: (m: string) => void
             </span>
           </div>
           <p className="text-sm text-niebla">
-            {f.fechaFirma ? `Firma el ${fechaLarga.format(aFecha(f.fechaFirma))}` : 'Agrega la fecha tentativa para que Predia cuente los días'}
+            {f.fechaFirma ? `Firma el ${fechaLarga.format(aFecha(f.fechaFirma))}` : 'Agrega la fecha tentativa para que Velocity IA Estate cuente los días'}
             {f.propietario && ` · Vendedor: ${f.propietario}`}
           </p>
           {f.pendientes.length > 0 && (
@@ -157,7 +157,7 @@ export function FirmasProximas() {
 
       {datos && porGrupo.map((g) => (
         <section key={g.valor} className="mt-6" aria-labelledby={`grupo-${g.valor}`}>
-          <h2 id={`grupo-${g.valor}`} className="rotulo mb-2.5 text-sm font-bold uppercase tracking-wider text-niebla">{g.titulo}</h2>
+          <h2 id={`grupo-${g.valor}`} className="rotulo mb-2.5 text-[11px] font-bold uppercase tracking-wider text-niebla">{g.titulo}</h2>
           <ul className="space-y-3">
             {g.firmas.map((f) => <Tarjeta key={f.negocioId} f={f} onError={setError} />)}
           </ul>

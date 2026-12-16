@@ -56,9 +56,9 @@ export function Equipo() {
         <>
           <PanelAzul semilla={959} ancho={1000} alto={200} niveles={9} className="mt-5 rounded-panel px-5 py-4 md:px-6">
             <dl className="relative grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div><dt className="rotulo text-sm text-trazo">Vendidos por el equipo</dt><dd className="ancha cifra text-3xl font-semibold">{datos.totales.vendidos}</dd></div>
-              <div><dt className="rotulo text-sm text-trazo">Valor vendido</dt><dd className="ancha cifra whitespace-nowrap text-2xl font-semibold sm:pt-1">{formatoPesos(datos.totales.valorVendido)}</dd></div>
-              <div><dt className="rotulo text-sm text-trazo">Asesores activos</dt><dd className="ancha cifra text-3xl font-semibold">{datos.totales.asesores}</dd></div>
+              <div><dt className="rotulo text-[11px] text-trazo">Vendidos por el equipo</dt><dd className="ancha cifra text-3xl font-semibold">{datos.totales.vendidos}</dd></div>
+              <div><dt className="rotulo text-[11px] text-trazo">Valor vendido</dt><dd className="ancha cifra whitespace-nowrap text-2xl font-semibold sm:pt-1">{formatoPesos(datos.totales.valorVendido)}</dd></div>
+              <div><dt className="rotulo text-[11px] text-trazo">Asesores activos</dt><dd className="ancha cifra text-3xl font-semibold">{datos.totales.asesores}</dd></div>
             </dl>
           </PanelAzul>
 

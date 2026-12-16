@@ -38,7 +38,7 @@ public class ServicioAsistente {
     static final int MAXIMO_MENSAJES_POR_CONVERSACION = 20;
 
     static final String SIN_IA =
-            "El asistente está deshabilitado porque la IA no está disponible. El resto de Predia funciona con normalidad.";
+            "El asistente está deshabilitado porque la IA no está disponible. El resto de " + co.predia.comun.Producto.NOMBRE + " funciona con normalidad.";
     static final String FALLO_IA = "El asistente no pudo responder en este momento. Intenta de nuevo en unos minutos.";
 
     private static final String INSTRUCCION_SISTEMA = """

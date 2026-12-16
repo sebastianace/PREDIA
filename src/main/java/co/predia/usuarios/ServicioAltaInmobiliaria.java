@@ -47,7 +47,7 @@ public class ServicioAltaInmobiliaria {
             throw new ReglaNegocioException("Ya existe una inmobiliaria con el NIT " + nitLimpio + ".");
         }
         if (usuarios.existsByEmailIgnoreCase(email)) {
-            throw new ReglaNegocioException("El correo " + email + " ya pertenece a otro usuario de Predia.");
+            throw new ReglaNegocioException("El correo " + email + " ya pertenece a otro usuario de " + co.predia.comun.Producto.NOMBRE + ".");
         }
         String nitFinal = nitLimpio != null ? nitLimpio : "SIN-NIT-" + java.util.UUID.randomUUID().toString().substring(0, 8);
         Inmobiliaria inmobiliaria = inmobiliarias.save(new Inmobiliaria(nombre.strip(), nitFinal,

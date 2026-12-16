@@ -43,7 +43,7 @@ public class SistemaController {
     @Operation(summary = "Indica si la IA está disponible, para mostrar el aviso de modo manual")
     public EstadoSistema estado() {
         String aviso = estadoIa.disponible() ? null
-                : "La IA no está disponible: Predia funciona en modo manual (formularios y búsqueda por texto).";
+                : "La IA no está disponible: " + co.predia.comun.Producto.NOMBRE + " funciona en modo manual (formularios y búsqueda por texto).";
         return new EstadoSistema(estadoIa.disponible(), estadoIa.proveedor(), estadoIa.modeloChat(),
                 estadoIa.modeloEmbeddings(), aviso);
     }
