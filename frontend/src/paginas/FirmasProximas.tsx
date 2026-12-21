@@ -131,7 +131,7 @@ export function FirmasProximas() {
       <PanelAzul semilla={521} ancho={1000} alto={200} niveles={10} className="rounded-panel px-5 py-5 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="ancha text-[28px] font-semibold leading-tight md:text-4xl">Firmas próximas</h1>
+            <h1 className="ancha text-[28px] font-semibold leading-tight text-white md:text-4xl">Firmas próximas</h1>
             <p className="mt-1 text-sm text-trazo">
               {datos ? `${primeraMayuscula(fechaDelDia.format(aFecha(datos.fecha)))} · ${plural(datos.negociosAbiertos, 'negocio abierto', 'negocios abiertos')}` : 'Cargando…'}
             </p>

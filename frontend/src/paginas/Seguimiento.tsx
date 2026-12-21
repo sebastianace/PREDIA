@@ -209,7 +209,7 @@ export function Seguimiento() {
       <PanelAzul semilla={314} ancho={1000} alto={200} niveles={10} className="rounded-panel px-5 py-5 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="ancha text-[28px] font-semibold leading-tight md:text-4xl">A quién escribir hoy</h1>
+            <h1 className="ancha text-[28px] font-semibold leading-tight text-white md:text-4xl">A quién escribir hoy</h1>
             <p className="mt-1 text-sm text-trazo">
               {bandeja ? `${formatoFecha(bandeja.fecha)} · ${total === 0 ? 'Nadie espera un mensaje' : total === 1 ? 'Un cliente espera un mensaje' : `${total} clientes esperan un mensaje`}` : 'Cargando…'}
             </p>
