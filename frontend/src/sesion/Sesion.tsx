@@ -6,7 +6,8 @@ interface ValorSesion {
   usuario: PerfilUsuario | null
   sistema: EstadoSistema | null
   cargando: boolean
-  iniciar: (email: string, password: string) => Promise<void>
+  /** Devuelve el usuario que entró (para saludarlo por su nombre). */
+  iniciar: (email: string, password: string) => Promise<RespuestaLogin['usuario']>
   /** Para cuando la sesión llega por otra vía (al activar la cuenta con el enlace de invitación). */
   entrarCon: (r: RespuestaLogin) => Promise<void>
   cerrar: () => void
@@ -51,6 +52,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const iniciar = async (email: string, password: string) => {
     const r = await api<RespuestaLogin>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
     await entrarCon(r)
+    return r.usuario
   }
 
   const entrarCon = async (r: RespuestaLogin) => {

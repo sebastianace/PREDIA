@@ -165,7 +165,7 @@ export function ClienteForm() {
         <aside className="lg:order-2 lg:sticky lg:top-6" aria-label="Resumen del perfil">
           <PanelAzul semilla={959} className="rounded-panel p-4">
             <div className="relative">
-              <div className="rotulo text-sm text-trazo">{edicion ? 'Perfil del cliente' : 'Perfil en construcción'}</div>
+              <div className="rotulo text-[11px] text-trazo">{edicion ? 'Perfil del cliente' : 'Perfil en construcción'}</div>
               <div className="ancha mt-1 break-words text-lg font-semibold">{tieneNombre ? nombre : 'Sin nombre aún'}</div>
               <div className="mt-0.5 text-sm text-trazo">
                 {intencion === 'COMPRAR' ? 'Quiere comprar' : 'Quiere arrendar'}

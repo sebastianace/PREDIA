@@ -12,7 +12,7 @@ function LineaDeMedida({ children }: { children: ReactNode }) {
     <div className="flex items-center gap-3">
       <span className="h-3 w-px bg-current opacity-70" aria-hidden="true" />
       <span className="h-px flex-1 bg-current opacity-50" aria-hidden="true" />
-      <span className="rotulo shrink-0 text-sm">{children}</span>
+      <span className="rotulo shrink-0 text-[11px]">{children}</span>
       <span className="h-px flex-1 bg-current opacity-50" aria-hidden="true" />
       <span className="h-3 w-px bg-current opacity-70" aria-hidden="true" />
     </div>
@@ -85,7 +85,7 @@ export function CotaAvance({ items, porcentaje, tono = 'sobre-azul' }: {
         ))}
         <span className="h-3 w-px self-start bg-current" aria-hidden="true" />
       </div>
-      <p className="rotulo mt-2 text-sm">{resumen}</p>
+      <p className="rotulo mt-2 text-[11px]">{resumen}</p>
     </div>
   )
 }

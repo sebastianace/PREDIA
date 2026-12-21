@@ -122,7 +122,7 @@ export function NegocioNuevo() {
               <div className="relative">
                 <Avatar nombre={vista.nombre || 'Vendedor'} tono="blanco" tamano="enorme"
                   foto={!nuevoVendedor && existente ? { ruta: `/propietarios/${existente.id}/foto`, version: existente.fotoVersion } : undefined} />
-                <div className="rotulo mt-2 text-sm text-trazo">Vendedor</div>
+                <div className="rotulo mt-2 text-[11px] text-trazo">Vendedor</div>
                 <div className="ancha break-words text-lg font-semibold">
                   {vista.nombre || (nuevoVendedor ? (juridica ? 'Sin razón social aún' : 'Sin nombre aún') : 'Elige un propietario')}
                 </div>

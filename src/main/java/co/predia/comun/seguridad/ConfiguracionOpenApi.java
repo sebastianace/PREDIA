@@ -22,7 +22,7 @@ public class ConfiguracionOpenApi {
     OpenAPI openApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Predia API")
+                        .title(co.predia.comun.Producto.NOMBRE + " API")
                         .description("""
                                 Asistente con IA para inmobiliarias. Para probar los endpoints protegidos: \
                                 1) llama a POST /api/auth/login con un correo y una contraseña; \

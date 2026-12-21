@@ -80,7 +80,7 @@ public class ServicioAccesoPortal {
         Usuario u;
         if (existente.isEmpty()) {
             if (usuarios.existsByEmailIgnoreCase(email)) {
-                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en Predia. "
+                throw new ReglaNegocioException("Ese correo ya lo usa otra persona en " + co.predia.comun.Producto.NOMBRE + ". "
                         + "Corrige el correo del propietario antes de invitarlo.");
             }
             u = usuarios.save(Usuario.invitado(asesor.inmobiliariaId(), p.getNombre(), email, Rol.PROPIETARIO,
@@ -90,7 +90,7 @@ public class ServicioAccesoPortal {
             if (!u.getEmail().equalsIgnoreCase(email)) {
                 // El asesor corrigió el correo del propietario: la cuenta pasa a ese correo.
                 if (usuarios.findByEmailIgnoreCase(email).filter(o -> !o.getId().equals(existente.get().getId())).isPresent()) {
-                    throw new ReglaNegocioException("Ese correo ya lo usa otra persona en Predia.");
+                    throw new ReglaNegocioException("Ese correo ya lo usa otra persona en " + co.predia.comun.Producto.NOMBRE + ".");
                 }
             }
             u.actualizarDatos(p.getNombre(), email);
@@ -141,7 +141,7 @@ public class ServicioAccesoPortal {
     }
 
     private String inmobiliaria(UsuarioActual asesor) {
-        return inmobiliarias.findById(asesor.inmobiliariaId()).map(i -> i.getNombre()).orElse("Predia");
+        return inmobiliarias.findById(asesor.inmobiliariaId()).map(i -> i.getNombre()).orElse(co.predia.comun.Producto.NOMBRE);
     }
 
     /**

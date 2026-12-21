@@ -121,7 +121,7 @@ export function NegocioDetalle() {
         <Terreno semilla={negocio.inmuebleId * 31 + 7} trazar niveles={12}
           className="absolute inset-0 -z-10 size-full text-trazo opacity-40" />
         <Link to="/negocios" className="text-sm text-trazo hover:text-white">← Negocios</Link>
-        <p className="rotulo mt-5 text-sm text-trazo">Negocio de venta</p>
+        <p className="rotulo mt-5 text-[11px] text-trazo">Negocio de venta</p>
         <h1 className="ancha mt-1 text-[32px] font-semibold leading-[1.05] text-white md:text-5xl">{negocio.inmuebleTitulo}</h1>
         <dl className="mt-6 grid grid-cols-2 gap-x-6 text-sm md:grid-cols-4">
           {[

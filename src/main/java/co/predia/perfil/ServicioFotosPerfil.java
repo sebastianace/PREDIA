@@ -83,7 +83,7 @@ public class ServicioFotosPerfil {
 
     private static ReglaNegocioException sinAutorizacion(String quien) {
         return new ReglaNegocioException(quien + " no ha autorizado el tratamiento de sus datos personales: "
-                + "sin esa autorización Predia no guarda su foto.");
+                + "sin esa autorización " + co.predia.comun.Producto.NOMBRE + " no guarda su foto.");
     }
 
     /** Una persona de otra inmobiliaria responde igual que una que no existe. */

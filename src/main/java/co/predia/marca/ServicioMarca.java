@@ -121,8 +121,8 @@ public class ServicioMarca {
         Optional<MarcaRepositorio.Fila> fila = filaPublica(host);
         Map<String, Object> m = new LinkedHashMap<>();
         if (fila.isEmpty()) {
-            m.put("name", "Predia");
-            m.put("short_name", "Predia");
+            m.put("name", co.predia.comun.Producto.NOMBRE);
+            m.put("short_name", co.predia.comun.Producto.NOMBRE_CORTO);
             m.put("theme_color", "#0b2545");
             m.put("background_color", "#ffffff");
         } else {

@@ -92,7 +92,7 @@ public class CorreoInvitaciones {
                     link, vence, nombreQuienInvita, inmobiliaria);
             return new Correo(email, asunto, cuerpo);
         }
-        String asunto = recuperar ? "Nueva contraseña para Predia" : "Te invitaron a Predia en " + inmobiliaria;
+        String asunto = recuperar ? "Nueva contraseña para " + co.predia.comun.Producto.NOMBRE : "Te invitaron a " + co.predia.comun.Producto.NOMBRE + " en " + inmobiliaria;
         String cuerpo = """
                 Hola, %s:
 
@@ -105,7 +105,7 @@ public class CorreoInvitaciones {
                 %s
                 %s""".formatted(nombre,
                 recuperar ? "Para elegir una contraseña nueva, abre este enlace:"
-                        : "%s te dio acceso a Predia como %s. Para crear tu contraseña, abre este enlace:"
+                        : ("%s te dio acceso a " + co.predia.comun.Producto.NOMBRE + " como %s. Para crear tu contraseña, abre este enlace:")
                         .formatted(nombreQuienInvita, rol == Rol.ADMIN ? "administrador" : "asesor"),
                 link, vence, nombreQuienInvita, inmobiliaria);
         return new Correo(email, asunto, cuerpo);

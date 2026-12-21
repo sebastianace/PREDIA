@@ -16,5 +16,22 @@ export function LogoMarca({ sobre, altura = 36, className = '' }: { sobre: 'oscu
       ? <span className="inline-flex self-start rounded-control bg-white p-1.5">{imagen}</span>
       : imagen
   }
-  return <span className={`ancha font-bold tracking-tight ${className}`} style={{ fontSize: Math.round(altura * 0.6) }}>{nombre}</span>
+  // Sin logo: un cuadro con el degradado de la marca y una casa, junto al nombre y el subtítulo.
+  const lado = Math.round(altura * 0.8)
+  const subtitulo = configurada ? marca?.subtitulo : 'Gestión inmobiliaria'
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <span aria-hidden="true" className="degradado-boton grid shrink-0 place-items-center rounded-[28%] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]"
+        style={{ width: lado, height: lado }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"
+          style={{ width: lado * 0.56, height: lado * 0.56 }}>
+          <path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" />
+        </svg>
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="ancha block truncate font-semibold" style={{ fontSize: Math.round(altura * 0.42) }}>{nombre}</span>
+        {subtitulo && altura >= 36 && <span className="rotulo block truncate text-[9.5px] opacity-60">{subtitulo}</span>}
+      </span>
+    </span>
+  )
 }

@@ -251,7 +251,7 @@ public class NegocioService {
             }
         }
         if (requisito.getReglaVigencia() != ReglaVigencia.NINGUNA && fecha == null) {
-            throw new ReglaNegocioException("Indica la fecha de expedición: este documento tiene vigencia y Predia la "
+            throw new ReglaNegocioException("Indica la fecha de expedición: este documento tiene vigencia y " + co.predia.comun.Producto.NOMBRE + " la "
                     + "necesita para saber hasta cuándo sirve.");
         }
         if (fecha != null && fecha.isAfter(LocalDate.now(reloj))) {
