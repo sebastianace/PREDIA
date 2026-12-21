@@ -154,7 +154,7 @@ export function ClienteForm() {
           <p className="mt-2 text-sm text-niebla">
             {sugeridos.size > 0
               ? 'Revisa lo sugerido: nada se guarda hasta que confirmes.'
-              : 'Pega o dicta lo que te contó: Velocity IA Estate propone el perfil y tú lo revisas antes de guardar.'}
+              : 'Pega o dicta lo que te contó: Predia propone el perfil y tú lo revisas antes de guardar.'}
             {sistema?.iaDisponible === false && <span className="ml-2 text-ambar">Modo manual: llena el formulario a mano.</span>}
           </p>
           {errorIa && <div className="mt-3"><Aviso tipo="error">{errorIa}</Aviso></div>}
@@ -178,7 +178,7 @@ export function ClienteForm() {
                 {!edicion && <Requisito cumplido={autorizacion} texto="Autorización de datos" />}
               </ul>
               <p className="mt-3 text-xs leading-snug text-trazo">
-                El tope de compra aparece al guardar: lo calculan las reglas de Velocity IA Estate, no la IA.
+                El tope de compra aparece al guardar: lo calculan las reglas de Predia, no la IA.
               </p>
             </div>
           </PanelAzul>
@@ -204,7 +204,7 @@ export function ClienteForm() {
                     onChange={(e) => { setTelefono(e.target.value); editado('telefono') }} />}
                 </Campo>
               </div>
-              <Campo etiqueta="¿Cómo llegó?" ayuda="El anuncio o la persona que lo trajo. Velocity IA Estate lo usa para el seguimiento.">
+              <Campo etiqueta="¿Cómo llegó?" ayuda="El anuncio o la persona que lo trajo. Predia lo usa para el seguimiento.">
                 {(idc) => <select id={idc} value={fuente} className={claseInput} onChange={(e) => setFuente(e.target.value as FuenteCliente)}>
                   {FUENTES.map((f) => <option key={f.valor} value={f.valor}>{f.texto}</option>)}
                 </select>}
@@ -219,7 +219,7 @@ export function ClienteForm() {
               <CampoPesos etiqueta="Deudas al mes" valor={deudas} sugerido={es('deudas')} onChange={(v) => { setDeudas(v); editado('deudas') }} />
             </div>
             <p className="mt-2 text-xs text-niebla">
-              Con esto Velocity IA Estate calcula cuánto puede comprar. Las deudas se muestran como alerta; no se restan de la cuota máxima.
+              Con esto Predia calcula cuánto puede comprar. Las deudas se muestran como alerta; no se restan de la cuota máxima.
             </p>
           </SeccionNumerada>
 

@@ -88,7 +88,7 @@ export function Asistente() {
           <h1 className="ancha text-[32px] font-semibold leading-[1.05] md:text-5xl">Asistente</h1>
           <p className="mt-1 text-niebla">
             Pregunta por expedientes, inmuebles, presupuestos, créditos y el cierre de un negocio. Las cifras salen de las
-            reglas de Velocity IA Estate y todo se limita a tu inmobiliaria.
+            reglas de Predia y todo se limita a tu inmobiliaria.
           </p>
         </div>
         {mensajes.length > 0 && (
@@ -99,7 +99,7 @@ export function Asistente() {
       {sinIa && (
         <div className="mt-6">
           <Aviso tipo="info">
-            El asistente está deshabilitado porque la IA no está conectada. El resto de Velocity IA Estate funciona con normalidad:
+            El asistente está deshabilitado porque la IA no está conectada. El resto de Predia funciona con normalidad:
             usa el inventario, los clientes, los negocios y los expedientes.
           </Aviso>
         </div>
@@ -131,7 +131,7 @@ export function Asistente() {
                 <span key={n} className="size-1.5 animate-pulse rounded-full bg-niebla" style={{ animationDelay: `${n * 180}ms` }} />
               ))}
             </span>
-            Consultando las herramientas de Velocity IA Estate…
+            Consultando las herramientas de Predia…
           </div>
         )}
         {/* El margen evita que el último mensaje quede tapado por el campo fijo y la barra inferior. */}

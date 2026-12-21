@@ -191,7 +191,7 @@ export function NegocioNuevo() {
                     </div>
                     {casado && (
                       <p role="note" className="mt-2 border-l-2 border-ambar bg-ambar-suave px-3 py-2 text-sm text-grafito">
-                        Si está casado o en unión marital, se exige la firma o la declaración del cónyuge. Velocity IA Estate lo agrega a los documentos del cierre.
+                        Si está casado o en unión marital, se exige la firma o la declaración del cónyuge. Predia lo agrega a los documentos del cierre.
                       </p>
                     )}
                   </div>
@@ -215,7 +215,7 @@ export function NegocioNuevo() {
           </Campo>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Campo etiqueta="Fecha tentativa de firma" ayuda="Con ella Velocity IA Estate avisa qué documentos vencen antes de firmar.">
+            <Campo etiqueta="Fecha tentativa de firma" ayuda="Con ella Predia avisa qué documentos vencen antes de firmar.">
               {(id) => <input id={id} type="date" value={fechaFirma} onChange={(e) => setFechaFirma(e.target.value)} className={claseInput} />}
             </Campo>
             <Campo etiqueta="¿El inmueble tiene hipoteca vigente?" ayuda="Se ve en el certificado de tradición y libertad.">

@@ -6,9 +6,9 @@ package co.predia.comun;
  */
 public final class Producto {
 
-    public static final String NOMBRE = "Velocity IA Estate";
+    public static final String NOMBRE = "Predia";
     /** Para el acceso directo del celular, donde cabe poco texto. */
-    public static final String NOMBRE_CORTO = "Velocity IA";
+    public static final String NOMBRE_CORTO = "Predia";
 
     private Producto() {
     }

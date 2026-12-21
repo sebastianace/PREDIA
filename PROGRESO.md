@@ -1,10 +1,10 @@
 # Progreso de Predia
 
-## Nuevo diseño: Velocity IA Estate (rama `feature/nuevo-diseno`, 15/12/2026)
+## Nuevo diseño inspirado en Velocity IA Estate (rama `feature/nuevo-diseno`, 15/12/2026)
 
-Rediseño visual inspirado en la página de Velocity (colores, letra, formas y diagrama de nodos). Bocetos aprobados antes de programar. **Solo diseño y nombre: ninguna regla, endpoint ni dato cambió.**
+Rediseño visual inspirado en la página de Velocity (colores, letra, formas y diagrama de nodos). Bocetos aprobados antes de programar. **Solo diseño: ninguna regla, endpoint ni dato cambió.**
 
-- **Nombre del producto:** «Predia» pasa a **Velocity IA Estate** en todo lo que la gente ve (interfaz, título de la pestaña, correos de invitación y de prueba, mensajes de error, manifiesto del celular). Sale de una sola constante: `co.predia.comun.Producto` en el servidor y `frontend/src/producto.ts` en la interfaz. El código interno (paquetes `co.predia`, repositorio, base de datos) no se renombró: no lo ve nadie y cambiarlo era riesgo sin beneficio.
+- **El producto se sigue llamando Predia (corregido el 21/12).** Velocity IA Estate es el grupo de trabajo de Sebastián, no un nombre nuevo: la primera versión de esta rama lo había puesto como nombre del producto y se devolvió a «Predia» en todo lo visible (interfaz, pestaña, correos, mensajes, manifiesto). El ingreso sin marca propia muestra abajo una línea discreta «Predia · una idea de Velocity IA Estate»; con la marca de una inmobiliaria no aparece (igual que la de Helen va sin «con tecnología de Predia»). El nombre sale de una constante: `co.predia.comun.Producto` en el servidor y `frontend/src/producto.ts` (`PRODUCTO`, `GRUPO`) en la interfaz.
 - **Identidad:** azul marino de fondo, papel claro, degradado cian → azul → violeta para lo que se toca, letra **Inter** (incluida en la app, funciona sin internet) y rótulos en letra monoespaciada en mayúsculas. Botones en píldora con degradado; esquinas de 10 y 16 px. Los tokens conservan sus nombres (`prusia`, `cobalto`, `papel`…), así que todas las pantallas cambiaron sin tocarlas una por una.
 - **Las curvas de nivel se reemplazaron** por una red de nodos (`Terreno` conserva su forma de uso; dibuja nodos unidos por líneas sobre una rejilla).
 - **Inicio de sesión rediseñado:** panel oscuro con el mapa de nodos y el formulario con el botón en degradado.
@@ -13,6 +13,7 @@ Rediseño visual inspirado en la página de Velocity (colores, letra, formas y d
 - **Marca por inmobiliaria encima:** la marca pone el color de acción y el degradado (su color aclarado → su acción → su tono oscuro), su nombre y su logo. El menú y los paneles quedan en el azul marino de la base, como en el boceto.
 - **Verificación:** el frontend compila (`tsc -b` y `vite build`). Revisión en navegador con la API simulada: inicio de sesión (base y marca de Helen, computador y celular de 390 px, sin desbordes), Inicio de asesor y de administrador, Negocios y su detalle. Barrido de 22 pantallas comparado con `main`: **ningún error nuevo** (los que salen en ambas versiones son de la simulación genérica de la API, no del diseño). Pruebas unitarias del servidor que tocan lo cambiado: pasan.
 - **Suite completa en el Mac de Sebastián (16/12, Java 21, Docker): 503 pruebas, 0 fallos, 0 errores, 18 migraciones.** (La primera corrida del día salió con 40 errores solo porque Docker Desktop estaba cerrado.)
+- **Tras devolver el nombre (21/12):** `tsc -b`, `vite build` y la compilación del servidor y sus pruebas pasan; el ingreso revisado en computador y celular de 390 px. Falta repetir la suite completa con Docker (solo cambiaron textos).
 - **No verificado todavía:** el saludo de voz en un celular real (Safari del iPhone y Chrome de Android se comportan distinto con la voz) y la impresión de la hoja de reducción con el diseño nuevo.
 
 ## Negocios más simples y documentos a la medida (rama `feature/negocios-y-requisitos`, 02/12/2026)

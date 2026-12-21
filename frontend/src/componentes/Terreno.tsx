@@ -61,7 +61,7 @@ function construirRed(semilla: number, ancho: number, alto: number, niveles: num
 }
 
 /**
- * Textura de red de nodos (la identidad de Velocity IA Estate): una rejilla tenue con nodos unidos por líneas. Hereda el
+ * Textura de red de nodos (la identidad visual, inspirada en Velocity IA Estate): una rejilla tenue con nodos unidos por líneas. Hereda el
  * color del texto (`currentColor`), así que sirve igual sobre el azul oscuro (líneas claras) que sobre el papel. Es
  * decorativa: no se anuncia.
  */

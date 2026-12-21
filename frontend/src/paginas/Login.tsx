@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useSesion } from '../sesion/Sesion'
 import { LogoMarca } from '../componentes/LogoMarca'
 import { MapaNodos, type Nodo } from '../componentes/MapaNodos'
+import { useMarca } from '../marca/Marca'
+import { GRUPO, PRODUCTO } from '../producto'
 import { guardarSaludo, prepararVoz, saludar, saludoActivado, vozDisponible } from '../sesion/saludoVoz'
 
 const campo =
@@ -33,6 +35,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [voz, setVoz] = useState(saludoActivado)
+  const { configurada } = useMarca()
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
@@ -115,6 +118,12 @@ export function Login() {
               <IconoVoz activo={voz} />
               {voz ? 'Saludo de voz al entrar: activado' : 'Saludo de voz al entrar: silenciado'}
             </button>
+          )}
+
+          {!configurada && (
+            <p className="rotulo mt-10 text-center text-[10.5px] text-niebla">
+              {PRODUCTO} <span aria-hidden="true">·</span> una idea de <span className="texto-degradado">{GRUPO}</span>
+            </p>
           )}
         </form>
       </section>

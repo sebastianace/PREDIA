@@ -74,7 +74,7 @@ function Tarjeta({ f, onError }: { f: FirmaProxima; onError: (m: string) => void
             </span>
           </div>
           <p className="text-sm text-niebla">
-            {f.fechaFirma ? `Firma el ${fechaLarga.format(aFecha(f.fechaFirma))}` : 'Agrega la fecha tentativa para que Velocity IA Estate cuente los días'}
+            {f.fechaFirma ? `Firma el ${fechaLarga.format(aFecha(f.fechaFirma))}` : 'Agrega la fecha tentativa para que Predia cuente los días'}
             {f.propietario && ` · Vendedor: ${f.propietario}`}
           </p>
           {f.pendientes.length > 0 && (

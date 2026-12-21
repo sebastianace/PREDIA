@@ -398,7 +398,7 @@ function Estudio({ sim, columnas, inmobiliaria, asesor }: {
         <header className="flex items-start justify-between border-b-2 border-prusia pb-3">
         <div>
           <div className="ancha text-xl font-semibold text-prusia">{inmobiliaria}</div>
-          <div className="text-[11px] text-niebla">Estudio hecho con Velocity IA Estate</div>
+          <div className="text-[11px] text-niebla">Estudio hecho con Predia</div>
           <h1 className="ancha mt-2 text-xl font-semibold">Estudio de reducción de crédito</h1>
         </div>
         <div className="text-right text-[11px] leading-snug text-grafito">

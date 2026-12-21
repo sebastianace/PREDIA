@@ -28,7 +28,7 @@ export function Requisitos() {
     <div className="mx-auto max-w-3xl">
       <h1 className="ancha text-[32px] font-semibold leading-[1.05] md:text-5xl">Requisitos del vendedor</h1>
       <p className="mt-1 text-niebla">
-        Lista de referencia; confirma los requisitos con la notaría. Velocity IA Estate no da asesoría legal.
+        Lista de referencia; confirma los requisitos con la notaría. Predia no da asesoría legal.
         {esAdmin ? ' Aquí puedes ajustarla.' : ' Solo el administrador puede modificarla.'}
       </p>
       {error && <div className="mt-4"><Aviso tipo="error">{error}</Aviso></div>}

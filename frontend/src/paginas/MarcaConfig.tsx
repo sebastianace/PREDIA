@@ -5,7 +5,7 @@ import { Aviso, Campo, claseBotonPrimario, claseBotonSecundario, claseInput } fr
 import { iconoGenerado, useMarca, variablesDeTema } from '../marca/Marca'
 
 const LETRAS: { valor: TipoLetra; texto: string; ayuda: string }[] = [
-  { valor: 'MODERNA', texto: 'Moderna', ayuda: 'La de Velocity IA Estate: clara y fácil de leer en pantalla.' },
+  { valor: 'MODERNA', texto: 'Moderna', ayuda: 'La de Predia: clara y fácil de leer en pantalla.' },
   { valor: 'CLASICA', texto: 'Clásica (con serifa)', ayuda: 'Como la de un logo tradicional. Usa la letra del sistema.' },
   { valor: 'REDONDEADA', texto: 'Redondeada', ayuda: 'Más amable y suave. Usa la letra del sistema: puede verse algo distinta según el equipo.' },
 ]
@@ -178,7 +178,7 @@ export function MarcaConfig() {
               {marca?.logo && <button type="button" onClick={() => void quitarLogo()} className="text-sm text-niebla hover:text-sello">Quitar</button>}
             </div>
             <p className="mt-1.5 text-xs text-niebla">
-              {configurada ? 'PNG con fondo transparente (lo mejor), JPG o GIF; hasta 2 MB. Sube el logo con sus colores: sobre las franjas de color Velocity IA Estate lo muestra en blanco.'
+              {configurada ? 'PNG con fondo transparente (lo mejor), JPG o GIF; hasta 2 MB. Sube el logo con sus colores: sobre las franjas de color Predia lo muestra en blanco.'
                 : 'Guarda primero el nombre y el color; después podrás subir el logo.'}
             </p>
             {marca?.logo && !marca.logoTransparente && (
@@ -189,7 +189,7 @@ export function MarcaConfig() {
           <div>
             <div className="mb-1.5 text-sm font-medium text-tinta">Ícono</div>
             <div className="flex flex-wrap items-center gap-3 rounded-control border border-dashed border-linea bg-papel/60 p-3">
-              <img src={marca?.iconoVersion ? `/api/marca/icono/192?v=${encodeURIComponent(marca.iconoVersion)}` : iconoGenerado(nombre || 'Velocity IA Estate', paleta?.paleta.accion ?? '#0b2545')}
+              <img src={marca?.iconoVersion ? `/api/marca/icono/192?v=${encodeURIComponent(marca.iconoVersion)}` : iconoGenerado(nombre || 'Predia', paleta?.paleta.accion ?? '#0b2545')}
                 alt="Ícono actual" className="h-11 w-11 rounded-lg border border-linea bg-white" />
               <input ref={entradaIcono} id="icono-marca" type="file" accept="image/png,image/jpeg,image/gif" className="sr-only" disabled={!configurada}
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void subirIcono(f) }} />
@@ -255,7 +255,7 @@ export function MarcaConfig() {
             <Campo etiqueta="Lo que ofreces (hasta 4 líneas)" ayuda="Una por renglón. Salen al pie de la hoja impresa.">
               {(id) => <textarea id={id} rows={4} value={servicios} onChange={(e) => setServicios(e.target.value)} className={claseInput} />}
             </Campo>
-            {campo('Dirección propia (opcional)', dominio, setDominio, { placeholder: 'helen.predia.co', ayuda: 'Con ella, el ingreso muestra tu marca antes de iniciar sesión. Pídela a quien administra Velocity IA Estate.' })}
+            {campo('Dirección propia (opcional)', dominio, setDominio, { placeholder: 'helen.predia.co', ayuda: 'Con ella, el ingreso muestra tu marca antes de iniciar sesión. Pídela a quien administra Predia.' })}
           </section>
 
           {paleta && <VistaPrevia paleta={paleta.paleta} letra={letra} nombre={nombre} logo={marca?.logo ?? null} transparente={!!marca?.logoTransparente} />}

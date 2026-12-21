@@ -169,7 +169,7 @@ export function Autorizacion({ quien, marcado, onChange }: { quien: string; marc
       <input type="checkbox" checked={marcado} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[var(--color-cobalto)]" />
       <span>
         {quien} <strong className="font-medium text-tinta">autorizó el tratamiento de sus datos personales</strong> (Ley 1581 de
-        2012). Sin esta autorización Velocity IA Estate no guarda el perfil.
+        2012). Sin esta autorización Predia no guarda el perfil.
       </span>
     </label>
   )
